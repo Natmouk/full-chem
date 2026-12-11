@@ -330,9 +330,9 @@ dialog pre{background:#000;color:#f6f4ef;padding:12px;font:15px/1.5 ui-monospace
   <h2>How to play</h2>
   <p>Every day you get four starting XIs, each with players missing. Type in real players who would put the whole team on full chemistry. You get three submissions per challenge. Each challenge is set in one season of Europe's top five leagues, from 2004-05 to 2020-21, or 2024-25 and 2025-26. A player counts for every club he played for that season, so someone who moved in January shows up at both clubs. The challenge tells you the season, and only players from that season count.</p>
   <h3>Modern chemistry (FIFA 23 onward)</h3>
-  <p>Each player can earn up to 3 chemistry from other players in the XI, wherever they line up, who share his club, nation or league. Club gives +1, +2 and +3 at 2, 4 and 7 players. Nation gives the same at 2, 5 and 8, and league at 3, 5 and 8. The manager counts as one extra for his nation and league. Players out of position earn nothing and count for nothing. Full chem is all 11 on 3, a team total of 33.</p>
+  <p>Each player can earn up to 3 chemistry from other players in the XI, wherever they line up, who share his club, nation or league. Club gives +1, +2 and +3 at 2, 4 and 7 players. Nation gives the same at 2, 5 and 8, and league at 3, 5 and 8. The manager counts as one extra for his nation and league. Central midfield is flexible: a CM slot takes CMs, CAMs and CDMs, and CAM and CDM slots also take CMs. Players out of position earn nothing and count for nothing. Full chem is all 11 on 3, a team total of 33.</p>
   <h3>Classic chemistry (FIFA 21–22)</h3>
-  <p>Players link to the teammates they're connected to on the pitch. A link scores +2 for the same club, or +1 for the same league, plus +1 for the same nation. A player in his natural position reaches 10 when his links average 1.6 or more. With a manager bonus (M: the manager shares his nation or league) or a loyalty bonus (L), 1.0 is enough. CM and CDM are related positions: a player in one of them needs a bonus to reach 10. New signings you add have no loyalty. Full chem is all 11 on 10.</p>
+  <p>Players link to the teammates they're connected to on the pitch. A link scores +2 for the same club, or +1 for the same league, plus +1 for the same nation. A player in his natural position reaches 10 when his links average 1.6 or more. With a manager bonus (M: the manager shares his nation or league) or a loyalty bonus (L), 1.0 is enough. Central midfield is flexible: a CM slot takes CMs, CAMs and CDMs, and CAM and CDM slots also take CMs, all as natural positions. Wingers and wide midfielders (RW and RM, LW and LM) are related positions: a player in the other one needs a bonus to reach 10. New signings you add have no loyalty. Full chem is all 11 on 10.</p>
   <p>Scoring: 3 points for clearing a challenge on your first submission, 2 on the second, 1 on the third. 12 is a perfect day.</p>
   <div class="btns"><button id="howClose">Kick off</button></div>
   </div>
@@ -1107,14 +1107,17 @@ const FORMATIONS = {
     links: [[0,2],[0,3],[1,2],[1,6],[2,3],[2,5],[3,5],[3,4],[4,7],[5,6],[5,7],[6,8],[7,8],[6,9],[7,10],[8,9],[8,10],[9,10]],
   },
 };
-const RELATED = { CM: ['CDM'], CDM: ['CM'], RW: ['RM'], RM: ['RW'], LW: ['LM'], LM: ['LW'] };
+const RELATED = { RW: ['RM'], RM: ['RW'], LW: ['LM'], LM: ['LW'] };
+// central midfield is fluid: these count as fully in position in both modes
+const FLEX = { CM: ['CAM', 'CDM'], CAM: ['CM'], CDM: ['CM'] };
+const fitsAs = (pos, slot) => pos === slot || (FLEX[slot] || []).includes(pos);
 
 // ---------- modern (FIFA 23 onward) ----------
 const TH = { club: [2, 4, 7], nat: [2, 5, 8], league: [3, 5, 8] };
 const pts = (n, t) => n >= t[2] ? 3 : n >= t[1] ? 2 : n >= t[0] ? 1 : 0;
 function modernChem(f, xi, mgr) {
   const slots = FORMATIONS[f].slots, cnt = { club: {}, nat: {}, league: {} };
-  const on = xi.map((p, i) => !!p && p.pos.includes(slots[i][0]));
+  const on = xi.map((p, i) => !!p && p.pos.some(x => fitsAs(x, slots[i][0])));
   xi.forEach((p, i) => { if (!on[i]) return; cnt.club[p.club] = (cnt.club[p.club] || 0) + 1; cnt.nat[p.nat] = (cnt.nat[p.nat] || 0) + 1; cnt.league[p.league] = (cnt.league[p.league] || 0) + 1; });
   if (mgr) { cnt.league[mgr.league] = (cnt.league[mgr.league] || 0) + 1; cnt.nat[mgr.nat] = (cnt.nat[mgr.nat] || 0) + 1; }
   const per = xi.map((p, i) => {
@@ -1135,7 +1138,7 @@ function classicChem(f, xi, mgr, loyal) {
   const per = xi.map((p, i) => {
     if (!p) return null;
     const slot = F.slots[i][0];
-    const fit = p.pos[0] === slot ? 'natural' : (RELATED[p.pos[0]] || []).includes(slot) ? 'related' : 'off';
+    const fit = fitsAs(p.pos[0], slot) ? 'natural' : (RELATED[p.pos[0]] || []).includes(slot) ? 'related' : 'off';
     const mine = links.filter(l => (l.a === i || l.b === i) && l.v != null);
     const L = mine.length ? mine.reduce((s, l) => s + l.v, 0) / mine.length : 0;
     const mb = mgr && (mgr.nat === p.nat || mgr.league === p.league) ? 1 : 0;
@@ -1159,7 +1162,7 @@ function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
 
 // ---------- generator ----------
 const hasPerson = (xi, p) => xi.some(q => q && q.pid === p.pid);
-function byPos(P, slot, mode) { return P.filter(p => mode === 'modern' ? p.pos.includes(slot) : p.pos[0] === slot); }
+function byPos(P, slot, mode) { return P.filter(p => mode === 'modern' ? p.pos.some(x => fitsAs(x, slot)) : fitsAs(p.pos[0], slot)); }
 function score(mode, f, xi, mgr, loyal) {
   if (mode === 'modern') { const r = modernChem(f, xi, mgr); return r.total; }
   const r = classicChem(f, xi, mgr, loyal);
