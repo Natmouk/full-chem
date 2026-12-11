@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Chem</title>
+<meta name="claude:search" content="Full Chem is a daily football squad-building puzzle: you get a starting XI with one or two players missing and type in real players from the 2023-24 season who would bring the team to full chemistry, under modern or classic chemistry rules. It looks like a video-game squad builder with shield-shaped player cards, glowing link lines, a requirements checklist and supporter-scarf stripes, recoloured in the colours of the club you pick. Similar to squad building challenges and daily sports puzzles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: matchday in the stands meets the game's squad screen: loud, proud, quick to read
+   IDEA: your club scarf wrapped around a video-game squad builder
+   PICTURE: a floodlit pitch of shield-shaped player cards with glowing chemistry links, framed in your club's two colours
+   COLOUR and TYPE: the club's two colours knitted into stripes over a near-black stadium night (default: black, gold, white, green); Anton + Barlow + Barlow Condensed
+   LAYOUT: stripe, header, challenge tiles; pitch left, requirements and search right; phones stack pitch then search */
+:root{color-scheme:dark;--c1:#0b0b0b;--c2:#d4af37;--acc:#d4af37;--onAcc:#111;--on1:#fff;--face:linear-gradient(165deg,#f8e7a1,#e2bc52 45%,#c99a2e);--faceInk:#3a2a05;--rim:linear-gradient(160deg,#fff3b0,#c9971f 45%,#f6d670 70%,#9a6b10);
+--bg:color-mix(in srgb,var(--c1) 22%,#07080b);--panel:color-mix(in srgb,var(--c1) 14%,#0c0d11);--ink:#f6f4ef;--mute:#b5b2aa;--good:#3be27f;--mid:#ffb020;--bad:#ff4d5e;--line:rgba(255,255,255,.12);
+--knit:repeating-linear-gradient(90deg,var(--c1) 0 18px,var(--c2) 18px 36px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 70% 55% at 30% 35%,var(--glow,#16261c),var(--bg) 70%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.ant{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stripe{height:10px;background:var(--knit)}
+.top{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.logo{display:flex;align-items:stretch}
+.logo i{width:14px;background:var(--knit)}
+.logo h1{margin:0;background:var(--c1);color:var(--on1);padding:5px 14px;font-size:clamp(28px,4vw,36px);line-height:1}
+.daily{font:800 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;background:var(--acc);color:var(--onAcc)}
+.sp{flex:1}
+.ghost{background:transparent;border:1px solid var(--line);min-height:44px;padding:0 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;background:var(--knit);border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.tiles{max-width:1240px;margin:4px auto 0;padding:0 max(3vw,14px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{position:relative;text-align:left;border:0;border-top:4px solid color-mix(in srgb,var(--c1) 55%,#222);background:rgba(255,255,255,.06);padding:8px 14px;min-height:62px}
+.tile[aria-selected=true]{border-top-color:var(--acc);background:color-mix(in srgb,var(--c1) 55%,#111)}
+.tile b{display:block;font:400 18px Anton,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.tile small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.tile[aria-selected=true] small{color:color-mix(in srgb,var(--on1) 80%,transparent)}
+.tile .st{position:absolute;right:10px;top:8px;font:800 14px "Barlow Condensed",sans-serif}
+.st.win{color:var(--good)}.st.lose{color:var(--bad)}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hideS{display:none}}
+</style>
+<div class="stripe" aria-hidden="true"></div>
+<header class="top">
+  <div class="logo"><i aria-hidden="true"></i><h1>FULL CHEM</h1><i aria-hidden="true"></i></div>
+  <span class="daily hideS" id="daily">Daily chem challenge</span>
+  <div class="sp"></div>
+  <button class="ghost" id="clubBtn"><span class="sw" aria-hidden="true"></span><span id="clubName">Pick club</span></button>
+  <button class="ghost" id="howBtn">How to play</button>
+  <button class="ghost" id="resBtn">Stats</button>
+</header>
+<nav class="tiles" id="tabs" role="tablist" aria-label="Today's challenges"></nav>
+
+<style>
+.main{max-width:1240px;margin:0 auto;padding:14px max(3vw,14px) 20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.pitch{position:relative;aspect-ratio:7/8.3;background:radial-gradient(ellipse at 50% 35%,#2f8a52,#165232 60%,#0c3420);box-shadow:0 0 0 5px var(--c1),0 0 0 10px var(--c2),0 20px 50px rgba(0,0,0,.45);margin:10px}
+.pitch>svg{position:absolute;inset:0;width:100%;height:100%}
+.pitch .links{filter:drop-shadow(0 0 5px rgba(59,226,127,.7))}
+.card{position:absolute;transform:translate(-50%,-50%);width:clamp(62px,15%,98px);aspect-ratio:88/112;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.card .rim,.card .face{position:absolute;clip-path:polygon(50% 0,100% 7%,100% 84%,50% 100%,0 84%,0 7%)}
+.card .rim{inset:0;background:var(--rim)}
+.card .face{inset:3px;background:var(--face);color:var(--faceInk);font-family:"Barlow Condensed",sans-serif;container-type:inline-size}
+.card .band{position:absolute;left:0;right:0;top:0;height:7%;background:repeating-linear-gradient(90deg,var(--c1) 0 9px,var(--c2) 9px 18px)}
+.card .chem{position:absolute;left:7%;top:10%;width:33%;text-align:center;line-height:1}
+.card .chem b{display:block;font:400 24cqi/1 Anton,sans-serif;letter-spacing:.01em}
+.card .chem span{display:block;font-weight:700;font-size:11.5cqi;margin-top:1px}
+.card .chem .fl{margin-top:2.5cqi;width:19cqi;height:13cqi}
+.card .sil{position:absolute;right:5%;top:9%;width:54%;height:45%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.card .nm{position:absolute;left:9%;right:9%;top:54%;text-align:center;font-weight:800;font-size:15cqi;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid currentColor;padding-top:2px}
+.card .cl{position:absolute;left:10%;right:10%;top:71%;text-align:center;font-weight:600;font-size:11cqi;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pips{position:absolute;left:0;right:0;top:84.5%;display:flex;justify-content:center;gap:6cqi}
+.card .pips i{width:8cqi;height:8cqi;min-width:5px;min-height:5px;transform:rotate(45deg);background:rgba(0,0,0,.22)}
+.card .pips i.g{background:var(--good)}.card .pips i.m{background:var(--mid)}.card .pips i.b{background:var(--bad)}
+.card .tags{position:absolute;right:-6px;top:-6px;display:flex;gap:2px;z-index:2}
+.card .tags i{font:800 11px "Barlow Condensed",sans-serif;font-style:normal;background:var(--acc);color:var(--onAcc);padding:1px 4px}
+.card.hole{cursor:pointer}
+.card.hole .rim{background:var(--acc)}
+.card.hole .face{background:color-mix(in srgb,var(--c1) 25%,rgba(8,9,12,.85));color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card.hole .face b{font:400 52cqi Anton,sans-serif;line-height:.9}
+.card.hole .face span{font-weight:800;font-size:15cqi}
+.card.picked .rim{background:var(--acc);box-shadow:none}
+.card.picked{filter:drop-shadow(0 0 10px var(--acc))}
+.card.ans::after{content:'Answer';position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:var(--acc);color:var(--onAcc);font:800 11px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;z-index:3}
+@keyframes flipIn{from{transform:translate(-50%,-50%) perspective(700px) rotateY(95deg);opacity:.2}to{transform:translate(-50%,-50%) perspective(700px) rotateY(0);opacity:1}}
+.card.flip{animation:flipIn .5s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}
+.card.reveal .pips{animation:pop .45s both;animation-delay:var(--d)}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}20%,60%{transform:translate(calc(-50% - 5px),-50%)}40%,80%{transform:translate(calc(-50% + 5px),-50%)}}
+.card.short{animation:shake .45s ease-in-out 1.15s both}
+@keyframes draw{from{opacity:0;stroke-width:8px}to{opacity:1}}
+line.draw{animation:draw .45s ease-out both;animation-delay:var(--d)}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}}
+.burst{position:absolute;inset:0;pointer-events:none;z-index:5}
+.burst i{position:absolute;left:50%;top:45%;width:9px;height:15px;background:var(--c);opacity:0;animation:boom 1.3s cubic-bezier(.15,.7,.3,1) both}
+@keyframes glow{0%{box-shadow:0 0 0 5px var(--c1),0 0 0 10px var(--c2),0 0 0 0 var(--acc)}40%{box-shadow:0 0 0 5px var(--c1),0 0 0 10px var(--c2),0 0 60px 22px var(--acc)}100%{box-shadow:0 0 0 5px var(--c1),0 0 0 10px var(--c2),0 20px 50px rgba(0,0,0,.45)}}
+.pitch.win{animation:glow 1.6s ease-out .9s}
+@keyframes tick{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.req.tick .ic{animation:tick .4s both;animation-delay:var(--d)}
+
+</style>
+<main class="main">
+  <section aria-label="Pitch"><div class="pitch" id="pitch"></div></section>
+
+<style>
+.panel{display:grid;gap:14px}
+.box{background:var(--panel);border:1px solid color-mix(in srgb,var(--c2) 30%,transparent);border-top:6px solid var(--c2);padding:16px 20px}
+.box h2{margin:0;font-size:30px;text-transform:uppercase}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hd small{color:var(--mute);font-weight:700;font-size:13px}
+.mgr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;color:var(--mute);font-weight:600;font-size:14px}
+.mgr b{color:var(--ink)}
+.eyebrow{font:800 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:12px}
+.req{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.req .ic{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;box-shadow:inset 0 0 0 2px var(--mute)}
+.req.ok .ic{background:var(--good);box-shadow:none;color:#07140c}
+.req span{flex:1;font-weight:600;font-size:15px}
+.req b{font:800 17px "Barlow Condensed",sans-serif}
+.req.ok b{color:var(--good)}
+.rules{margin:10px 0 0;color:var(--mute);font-size:14px}
+.slotRow{display:grid;gap:6px;margin-bottom:10px;position:relative}
+.slotRow label{font:800 12.5px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.slotRow input{width:100%;min-height:48px;border:2px solid color-mix(in srgb,var(--c2) 55%,transparent);background:rgba(0,0,0,.35);padding:0 14px;font-size:16px;font-weight:600}
+.slotRow input:focus{border-color:var(--acc)}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:5;background:#0d0e12;border:1px solid var(--line);margin-top:4px;max-height:310px;overflow:auto;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.sugg button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 12px;min-height:46px}
+.sugg button:hover,.sugg button.on{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.sugg .who{flex:1;font-weight:700}
+.sugg small{display:block;color:var(--mute);font-weight:500;font-size:12.5px}
+.sugg .ptag{font:800 13px "Barlow Condensed",sans-serif;padding:2px 7px;background:var(--acc);color:var(--onAcc)}
+.tries{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:14px;margin:2px 0 10px}
+.tries i{width:12px;height:12px;transform:rotate(45deg);background:rgba(255,255,255,.18);display:inline-block}
+.tries i.used{background:var(--bad)}.tries i.won{background:var(--good)}
+#checkBtn{width:100%;min-height:54px;border:0;background:var(--acc);color:var(--onAcc);font:400 23px Anton,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#checkBtn:disabled{opacity:.45;cursor:default}
+#feedback{margin-top:12px;font-size:15px}
+#feedback .big{font:400 24px Anton,sans-serif;display:block;text-transform:uppercase}
+#feedback ul{margin:6px 0 0;padding-left:18px;color:var(--mute)}
+#feedback .sum{margin:2px 0 6px}
+.rv{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.rv h4{margin:0 0 4px;font:800 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#feedback .rv ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.rv li{font-size:14px;line-height:1.45;color:#dcd9d2}
+.rv li.good{color:var(--good)}.rv li.bad{color:var(--bad)}
+.rv .up{color:var(--good);font-weight:800}.rv .dim,.rv li.dim{color:var(--mute)}
+.rv .v0{color:var(--bad);font-weight:800}.rv .v1{color:var(--mid);font-weight:800}.rv .v2{color:var(--good);font-weight:800}
+.lever{margin:10px 0 0;padding:8px 12px;background:color-mix(in srgb,var(--acc) 14%,transparent);border-left:3px solid var(--acc);font-size:14px}
+
+.fl{display:inline-block;width:18px;height:13.5px;background-size:cover;background-position:center;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35);vertical-align:-2px;flex:none}
+.fl-ENG{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAi0lEQVR4nO3WOwqAMBBFUX/E2tIfWNgJgisQt+4CbMQdSBYRlLHT8hUTIcU7XYoZLiRFYhGJFI5xdqd9j6Yuh33VLEw0w39gEMIghEEIgxAGIQxCgguKj2nRzLvTynV/67LUNJUqaCt6zbx3wV0Zg5As71rNvP9HzU8+wCCEQQiDEAYhDEIYhAQX9ADVfCDP4p6Y1gAAAABJRU5ErkJggg==)}
+.fl-ESP{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACgUlEQVR4nO3Xz0/TYBzH8efp064/1rmNbqNbMSwCI5EYfyEHNQGjBhMjd87eNJ71T/DkxYv/gBeNB49G4jzIYSAKgUhmGKBLB7iN0Y1tbZ8+rRc9aMIak+J26Pvcwyuf9Ju08EVcAb0U1W3A3/kgt3yQWz7IrZ4DQS3bbcKf9dxC/wbaOJCOTfIr2vUJ24YlLbKvcfFIe7WSEBxS1QJ9YaxEa90BbZQkuNlQK4y+RoWnDfUVrGYgSOn2iHSyr9oFUERsLS6wjTY2AdI//NhvB+BnrJapgTMtzzUuV/Yxy+omvDqtl8vU/DLbAIyEdY3jRcecmtBDISeb5aKife6S6SGo00KRMdyygFFFxWfhgaCNKyg4eWF4alavq+VwUnAeRkcOBcbxUONyZbHUjJx+QEyolWhyrWmfwpTJlBcglUtp1UEHMPLwI1m56S3oyIUsDEs5Td/5whu8g6EaSAKaCROHT/ezazVH4Dbf8o32spBoBscBQp6Bjlzo4DvCqi6OjQZlC0VJU5XQtvVkK11fXWkNhWiO4WQSGM0Y6mFj1ztOh4ViQ1bTkivv1qkrgjPE9a9X8kZaG6S35t8Iteft9wFpkuzO5VPXUxFl5X+ADndRq2jI92+YX1dR6MCBICPVlU/NZLKACbD3EC0C+d5t7fXLRJwKnLCPHSTKJDEQwzQG1O87Ym0ljamoVeO5kEgoRNGMmZqRAsQzTad3iNgwvzm3XXjKR9s2CgMAAKLE8VtYZcUShjBlsHjn2+OCuuihptNCJkZL6mUA7Vgmd/FOPb92migTe+F+KXGXKy4Nnl0o1OO5rfOEkHG56CHI/x5yC/q/0i75ILd8kFs+yK2eA/0EQCMBm3eT6+MAAAAASUVORK5CYII=)}
+.fl-FRA{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAATUlEQVR4nO3OMREAIBDEwAcFKMULFjHySMhcQ5WtU2RUnUp076i/Y0X9jOoPHCIOEYeIQ8Qh4hBxiDhEHCIOEYeIQ8Qh4hBxiDhEHCIPapQEOMeV7yAAAAAASUVORK5CYII=)}
+.fl-BRA{background-image:url(data:image/png;base64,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)}
+.fl-POR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAADKklEQVR4nO3WS0wcdRzA8e+89sHsznbcBWEBKQk9ULMqxSoNJbTRxFAOWm2bnrxUsTFimkYT04tNGw/a+Eo0sT2Kh5p4UNmqqI3igxiJKbZpWoOFhEeBLWzLMrvD7jAzHjQ9urAPTZr9nv8z+Vz+v/9PoI/C+vFzds4X+O2/JJb+l8VVAeWrAspXBZSvOwUkiQhSqS0ACBua1NEgz3XxUCMNIaJ+zCvo4whn8Q//H6Cj3eyP8dUlvrxKtI7TNSjPs9yLs5fwCmo/cvI/BL39BK2ZDmGi2srJHoWAhwafLU1IAoiundRFfcen4YMoiWJB8noOfXGIJg0+u6sxNFh1CmmC1R7sXainANKvIS+1XFwk9BFbe/FZZQY1a3RtJRDgxg9S8BpGS8zq2iY1L6r1t+i7d8001akBHM9mg7lq5l6h+WSZQfsf5MIVHmgluyLzBuKrT+rHjw/9MjM0MvPW6Y7c9LR8z4D9cED/Fs8WAkeK0qwLFGvg41Euz9KLndyGKOSqQA94NVX5+0AqRjqQpRXvKIkQAQHJLRyUfw61+OmJcd3kRnZNeRkrlDp0cnh6wXAc9/UPx86NJuTDeHesoGH0k/Uy1124Zl0gETIpNJmc6Qm+hLIcXlha9Xmk5XQunbEE3KoTyD/rpg/DRRBwlDKDxk2+nuS7cQwRZlESi/F3HtM1b23Ef+Lw9j2NLgu4surX0N/FaxE9X2bQb1O0b+ZCgp/061adZzk5kL32Zya7NjljuI6T+eSY0YbVEak7gvoi1SvITlGg/IMxoPDN08zcZGyevb8/0r7rvPVm2Nr9gqNpQnxQfeb7+V8jdp9eHR6XI9x8j3BxF21dk/qDXtrquTzFrTX98eHupjPnJOuf8ZfuvH+6R83eN5LSaGtD3YRQxBXbwNPx/j5qZeKX8HuEdqmzc7FWs5yMncuaI76lpBEjuhP/AdTJojQbe1yPPcq+GPExhq4SqeFMDdJRUnvgKcKr+J7Fs1CsZsPrR9Mm+nezvZ67g9QFMScJ/gFnqYqXgFII6HaSyPAgnbMlc9yuwI3RdnDtUlvgDtqpy1cFlK8KKF8VUL7+AkufCvPtnZ93AAAAAElFTkSuQmCC)}
+.fl-GER{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAATklEQVR4nO3QsREAIAjAQPDcfzJ30lqalFDkJ8glIzImWd0BlUHEIGIQMYgYRPJ2FxTjDhlEDCIGEYOIQWTH6U74jTtkEDGIGEQMIgaRB/pxAhWlbQrtAAAAAElFTkSuQmCC)}
+.fl-ARG{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABgUlEQVR4nO2Vy07CQBSGZzq9AL0ESJVSTAQxUTHixkfTt9InceWNoAliVEpRroWWttOLa9xMMhhhMd/+/PnyJ+cceHndBdsEt2mB3zAhEkyIBBMiwYRIMCESME3TTTuswK85H4eeYz0Fk26CsWwcK0YDidl1AtdqaN67c+1HkESRa0WBLxXqEHFyuamaTepM+obi0HPth3D2GU5f3fEXgBANXrS9cwBgTj9EYu6/hdzBcxons497PLw1yyOQQssuhooqKIZjtQrVC7pY+i1zrBaedhLsGztjbxq5M7yrj5fOMF70sPNOHUvfkJjJhguR4wFEQCtCAAGOQBKAJApDb0kdS9+QmN9HaiWr6ZZd9APeX/J9u4j4jJCva5UGdSx9Q2r5xP9ui/kDUV+M8BKAVK2WpEINIk4uHW1ACIk52TwDMNUVM5h0eCmDZBNygmycUq/YH1zqBPtzu+X225zAS4WaZq5ls5Wv4+rmbdMOK2zdt2dCJJgQCSZEggmRYEIkfgAQypK+ADx9UwAAAABJRU5ErkJggg==)}
+.fl-NED{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAV0lEQVR4nO3QMRHAMAzAwDg4unQLkpArl1J053TRaA96BDrFe63RyawO+DOIGEQMIgYRg0hkZnXDod0hg4hBxCBiEDGIxL2f6oZDu0MGEYOIQcQgYhD5ACsNBSdGImswAAAAAElFTkSuQmCC)}
+.fl-ITA{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAUklEQVR4nO3OMREAIAzAwIIeBKAAN5jBDSqQBBJyXZjyc4aUWCMy7typ/rSe6muq/sAh4hBxiDhEHCIOEYeIQ8Qh4hBxiDhEHCIOEYeIQ8Qh8gB4dAR4GBBULgAAAABJRU5ErkJggg==)}
+.fl-BEL{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAVElEQVR4nO3OMRXAIBTF0Pe7YgMf9e+gQpg5SMhn6ZQ7Z0gllbaq7G/0+yTrnVf9c1X/wCHiEHGIOEQcIg4Rh4hDxCHiEHGIOEQcIg4Rh4hDxCFyAPWQA4MZQlkJAAAAAElFTkSuQmCC)}
+.fl-URU{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAC3UlEQVR4nO2W30tTURzAz7nnbN57d+8m/twE28xtOrGioKheejATggIN/IVm9RL2F0SPvQj2KPgQRGgLs5IiCEl7CPohWKAPNXObrsLUeZX2697r7u7d7WGynIiD2KYP+zzdA9/L+fA93/P9HqiqKjhIEPstsJO9hAQhIopCDmXA7kKKorwddwIA3F/feVzvBT7w1NmXMyG8fREOB2maicViK57h8NkLEu8mCOyanq2xFidEBSHCsoatYEHWN4xlXCglQzTNDPRfD214a2sdM5PXVMkXFz386hhDa9eWvw/036BpJuMGO0jJEEKo4+qdNyPN5eZzlQXT64GQInEl7AbnX/o00dLe/SwWiyXCsicEk9d+9FFfnc1AU+Tyko8MD0qSKsqUFI0SlLWowCPrOzEG8/Nuo7W78WJX9o7sn5DAB12f70dWxsp0Xo63yfy81YwAAN6fikajlhUhTjpzvPEhoy/JuMQuQoIgeOampMhcfNPH+8c3Bb+lAgbDKgCgUA9/cxqSrdKyx6DWrGEc9vqG7BXTVlFDCCGEiQ9MmbBWV2NBNAloEtjNSJIkeZNT1fj2yCwBt4+OUMA/O9lTTn3hAvFCBi78UiCEhw8RqyGrkV3YEKt1pit1J2/SOkMuhCZeD/sXnA5HfSgis9HHUVAV+LMIIU1peYYi4sW9pcbqUETxLK63dt3ORVEriiLLcmDdNzHSXGG7bAQP/MFiDWUsJb9xRM+PufHzbaOmyiPJP7PeGBFCGOORobtNHc8tFvsab6VLG0nDCS56isTxps4Xo857iqJk3GAHKTWUGB0IoZmPg0pMjKsEgbD9aOvLoZ723lcIIVEUGIbdCs5OhlI6dXJOeXyhSy233K4PBIH1heUmWzfGmCCIpA0AgKWxOtWWcSG4xwNNECIQEhRFZ3zX/xTaFw7cixGC00/22yGFA5ehvFA68rcsHXmhdOT7UDryQunI96F05IXS8Re7Nz9EhvRrRAAAAABJRU5ErkJggg==)}
+.fl-CRO{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAADgUlEQVR4nO1XXUwUVxg9MzvM/riAsxJ2l2BEUR5I/EEpWktbHoqJBhGhqWxMY33xhxYKSNIEYqqpMUapabWCbVAT0YQoK8ayWwR1I7GNAYwQIyrCBIEYpHUXKbsbZpe9fbmJRqswl/gTw8k83JOZe74z3/fNNzMcwbsF/m0beB7ThibC+2RIp6vfvH9s9lyI4tFKx5FKJ0RxLDbuwqb90OmYVTm1T9mtL/NcKattZ3+umfuF8/fu5MgRX+GahtHeEOE/C0+4fnKwf2C0ZLXhK7m65vNvP21tWFhd8RoNhSIiU4+0ib1Vf5m23ita+QjGHo35wndZH0m/aQTBcbtgfk/Vny1JI7M/6duWutOX0yQddpVk8h735EMIquz/nZLa+oRfzw0EA0pJxiGN69qC4OA4lpzwbNZgPFq/cGXm4PKMxptDWQOmQHnwmM8f/mjph9bLjsmHUNdD5kuOnKhg/czvF0WS1LGOPG9T7Lhb9I5JeGzihnifUlWVdqZ2SWbwbvr2Fb9Wbzsu3rFecaoKobqHrueVbUnZJGgE/omSeKkj0eidY/Jzs8IAkH+CDzy6ztEZd3JWRGlDRXLTvKH++Qd/UBeAqD202rJTLY3FewNmy8uuCVisF3fsKz3VQrRatfocIerfZmVlkGUA2L0bgoDOTpw+DQAbNyIxEYEAdu0CgPh47NmjWpwwIDeX3pDfTwghdjuldjshhHi9lNpsDNpTm9QM2Z0ITCVrbATPA8CBAwiFkJSEVasAoK4OXV0IC0NxMbWbnq5anKVk3d10IYoEINnZlGZnE4AYDJTK8hsvGcdNafv/Qd2kpqiowNWrAOByQRTR3o7kZAAoLERpKRSF0rQ0lJe/EUMPH+LGDQBYvBgGA/r6KNXrsWwZfD5KExIYtJlKNslK8UziLE3d3EzcbuJ2k+hoIkkkN5dSm41IErFaKW1uZtBmKtnwMCSJLhQFikKposDjgV7/9Kx6MGU1Ph5+P15dO58PcXEM2oLFUsmw7Y81NUnnf8HwMHQ6nDtHndntqK2FosBkasv6JsNpBa6pVWacQ2ud5vsbvn5Zhro25K9zmtmUmXoICIL/uC6moOvH/KIPwo1GxMQAgNH4r+PyoZ/aDt+ysMkC4MxmdR/hL2KeMJISGyI839oPORAxRTXGDD0LORgh905dhuJ9+lF8PZg2NBGmDU2Ed87QfyLOxZZvXkNvAAAAAElFTkSuQmCC)}
+.fl-POL{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAATUlEQVR4nO3QMREAIAzAQIoG5OBfBV7KDEvGdsgryCUyc3QyqwN+BhGDiEHEIGIQMYgYRAwicdaubni0O2QQMYgYRAwiBhGDiEHEIHIBxmEEcLVecMEAAAAASUVORK5CYII=)}
+.fl-SUI{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAArklEQVR4nO2YwQ2DMBAElyhFuASK8MNPyjCiLvqgAIpwCXTh/B1Le4mDco8d8VrJp5FOXgFThS8e/xZokRBDQozn0OkQMM9tWAqu6/uZdeTJub6T88hMdyuTEENCDHdCth4KAcvSyWO0hgCOw9RPpnpIqdM3n5KSeugXSIjhTsh27UvBunbyGLFtbbjvOM/+EAt6/SBIiCEhhjuhaehnww2fQWNCN+BuZRJiSIjxAonu74HbRJrbAAAAAElFTkSuQmCC)}
+.fl-NOR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAA3UlEQVR4nGN8q2nJQATgzE7mzE4+cOqmY2wPXHD/4hIHM/XvU+d+nzqXGEOIAUzUMohaYNRBhMCogwiBUQcRAqMOIgRGHUQIDDoHsXBmJxOjjtXMiAwpGjoInxGmhiymhlRyDwPLgVM3iVd94cZjPFyqAEYGtRSqG0oJGHSJetRBhADj/pM3iFd94cbjwtaVcG5/dbiBhix1HcTiYKZOtmYDDVlKtGMFLER2GFjNjHAVNn9On/996hy9HQQpALGK/z51brQbREcw6iBCYNRBhMCogwiBUQcRAqMOIgQAr50yh0GHoakAAAAASUVORK5CYII=)}
+.fl-DEN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAoElEQVR4nGM8IaDHQDRQ6KoQT42Ec1/MWv6wvIN47cQAJuoaRzkYdRAhMOogQmDUQYTAqIMIgVEHEQKjDiIEBp2DGF/OX028al4LA04NFTj32/U7X05eoLKD/v//T10TKQSDLspGHUQIsLxasIZ41XRI1Cz3C5uJV63QVYHsoE+HT4828ukORh1ECIw6iBAYdRAhMOogQmDUQYTAqIMIAQCGIiJgrYND9QAAAABJRU5ErkJggg==)}
+.fl-SWE{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAqElEQVR4nGNkCJrMQAQ4ndBlLPkYTTBje8SsC9bEaCceMFHXOMrBqIMIgVEHEQKjDiIERh1ECIw6iBAYdRAhwDLDcwUx6uT532MKRuucNsJoAlAIGP+dpq6BlIJBF2WjDiIERh1ECLAQ2UoPUrsowvUFTfDwY+XrbyWo7KCM7RHEqDMWf4TpoKVXTEd7HXQHow4iBEYdRAiMOogQGHUQITDqIEJg0DkIAEeYHM4RLMcdAAAAAElFTkSuQmCC)}
+.fl-UKR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAS0lEQVR4nO3QMREAIAzAwBaTWMUJcmCGJWM75BXkkjFXdDKqA34GEYOIQcQgYhAxiBhEDCJ5dnXCq90hg4hBxCBiEDGIGEQMIgaRCzLsAyxTbyJNAAAAAElFTkSuQmCC)}
+.fl-JPN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACFElEQVR4nO3XSy8DURgG4DPtMJ1EWiYdmkEqxMolglIbdxtVl5XQf2Dp8hssypaN7WgsXcpCRNkU3bjsEKGhSptKmzBTWrUgiIX5zpw2LPoum3e+PpnJzDmHSqVS6D9F89eAn8mClJIFKYUmH/EqxeOBe4QQIxRqWObPQNG946DoDq94ZP/t5486s2C0t5kcNoO1Vt1YSsV3SDr3n07MhFc8v3T4gY7K2Um2ojTjoMim92R4KvEQU2zS+rwqcdrY15ZBUGTTe9g7lkokodNpbd36HNfTkhGQdO4/aBqF3JvvoQv0TT4X/NlhvPan405cDUIo8RA7m5iB96GgqPcovLqDq3lPaHk76j1KMygoutVpPi5fXAc2oaDw2i6BB8HvLgiUfJLlqwAJSL4KJB+ltIGeA/ckmo8htyFIDfbIKIqUAx4CAjFCITEHOgQE0rCMziyQaHRmAbgRgL5lRjvekvQjfH87sAkFmRw2Ag8qGu0FNqEgg7WWH+hQp+GHuuDbI5zF9eLaZxl5iUSxNDmcweJzseUlwD7G4sqWl1QvOSlaC7+EorXVS064BnuTz3Vb67cWcvkCSDmHM9RtzHPdVqy/wD515Lc2NO6J/GDn7zV+qMvic+FqVO6p3xPbPwmK7tCqR778WuZ0ZQJvbzc5bPrmGnVj1YM+8yrF4zd3CCGmuIj8GJQGUHrz706uWZBSsiClvAFH/q0ZjW8sjwAAAABJRU5ErkJggg==)}
+.fl-KOR{background-image:url(data:image/png;base64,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)}
+.fl-USA{background-image:url(data:image/png;base64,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)}
+.fl-CAN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAClUlEQVR4nGO8qi3HgBfITJjF5+KOXw2R4NPOrU+Ks/CrYaKKTVQEow4iBEYdRAgMUwd92LiG4d9fqhhFBQf9/fjhRVvdxx1bqOEeChz0//dvhv//GRgY3i6a8+/r1zczJkEC6d+Xzzj1MBK2jnwH/fv65X6E36dd294tXcDAwPDz3p3XM6c8Kcr8uG0j2WYyMDCwkK2TWUDwz9s3T4oy4SKvp/YxMDAIJ2fi1PP/H0FjyQqh//8hkcWhrokmw8jKyqGqAVWDCagbZf++fIEwPu3a9mpiFwMDA7u6FpoadhU1Rja2b2dPPW+uhoj8/fSReCtIi7LP+3a+nNDFqaP37eypvx8/sEpKYYYQh5buj1vXH+ck//369c/bN78fP2KVkZWdNJt4W0gIIV4nt78f3n3et+vvxw8MDAzPW+s/79+Npubvm9eP0uP+fv7E8O/v5707f9y6zmVkRrwVpDmIiYcXmj4g4N/fj1vWo6n5fHDvn9evkEU4NNCjlWoO+rht46/HD0kynYGB4ePWDf9+fKemgxgZoQwODW0mHh6SXMPIzMKprcvEwUlNB8EBu5KK4rKNHFq6RKpnFhCUm71EMCKOeCtILodYREQVFq7isXMiqJJdVV1p5WZuM0uSzCenYGTi5JKdPJvfJxCPGk5dA8Ul61mlZUk1nMySmpGZRTAkAp+D9I2YuLnJMJn8uuzPhw+iWYVsMrKsUjKs0rLP6kql2/p/P3/6+/mz38+fkmcmRQ7ic/FgcPGAc/99+8osJMQiKsapZ0iJa6jWYvz/+/f/7yQUNngA1Rz079tXqhhFRQd9o4pR5DfQkIHSmm1EFcdMjISVUMVBxFYO/7C12tCMooJzqApGHUQIjDqIEKCvg4jI9gDAV9jKpHuG5gAAAABJRU5ErkJggg==)}
+.fl-MAR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABTElEQVR4nO3WP0vDQBjH8d9zSfSqrWJTurTgn0VUnIW+AXdfiIiLvogM4rtxbN5Dg0NQUKsi0iBFmubinUMHQYeD60GK3HcM5MmHuxwJ9XcPsUixqgG/cyBdDqTLgXQ5kC4H0mUH9FijhxpZGWUH1A8pDhcJFIdeHHpWRlkAvS6DoAA8cwuLRGb/Q0NOVzv+RwAAYx+fHgFY/VKNEgDWBc7uyk6uDCYbrlAnVxepqJdoTxWXiAYiGggu0Z6qeqkuU0PNXFvWKhAlYnOCISciEGHIaWuioqQMC0MNAN/4TgBMoVmo3kieH/gAeiPZLMDMMXODAMQtel9iR5lUwG2DZYE8eakOlAWUrrDT+/L4TQK4abPrbT8LsCHMZxqesllJg9aE6uY/V544xgHtjSt6h/b/PLibA6bna9Y//bhazIF0OZAuB9LlQLocSNc3y41mOzNW2C8AAAAASUVORK5CYII=)}
+.fl-SEN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABqElEQVR4nGPkLlJjIBowMjJ87rlFvHqG/wx7mUhQzsDAQKJy2oNRBxECow4iBEYdRAiMOogQGKYO+vCd+cITdqoYRR0Hbb3CvfUqD1WMoo6DNl/h2XGNmypGsVBuxLdfjPtucX//zfj8E4sk3x8KTaNCCO2+wf3tF+P//wx7bnBRbho5IbTrBveWy4gUc+ohB4Qx8YDQ6YeccHFD2R+J5h/p4SBX9a93XrNVbxb5/ZcRWfzGS7YbL9kg7EjjTxHGn8gwnJwoY2RkyLJ9vy3zCdYUw8Hyf2rYy9lRLzhZ/9PJQRBgqfj9aNFDLYmfyIKCXH8PFT6KJz2mqOAgBgYGMd6/v1Bj7ctPJmn+35SYSZGDbr5ku/OaDRIwisK/GRgYfv9l3HeLogKJIgdtucrDwMBgIvfjcOGjY0UPA/Q+MzAwbKeshKSoYNx2lTvT9kOb72tW5v8MDAyL455PP/Kjd6/g338MzOT6lHwH/fjD2OD11lb5G1wEkvv0pH48es8KiUG6OoiD5T+ya+DARvk72WYO3/YQFcGogwiBUQcRAqMOIgRGHUQIAABUz4AwBqokJAAAAABJRU5ErkJggg==)}
+.fl-NGA{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAUUlEQVR4nO3OsQ0AIAzEwMCKiF3YAIZhxzCClYbKV79ebrFHVOS6hXFkP7P030vrDwwiBhGDiEHEIGIQMYgYRAwiBhGDiEHEIGIQMYgYRAwiD8snBiJpXprGAAAAAElFTkSuQmCC)}
+.fl-GHA{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABVUlEQVR4nGM8J6jGMJgA00A7AB2MOogQGHUQITDqIEJg1EGEwKiDCAHGPxfFKDfl2r0/jAwMmkoslBtFnRBat+fnuj0/qWIUtRz0a92eX1QxigqBfO/J30s3/zAwMNx59FdFjnkAHPTz1/+VO37+/PUfwj1y7g+E0Tzjm40R1EB2NsZwD3Z2NkZSDSczUV+98yeq/PPVO3+wyqorMC/t5DPQIMe3ZKYhbRWWE8sEcqM4MaVifDhOLhckzzUUpSFOdsb+cp4/fxmmr/wOF8yK4JxUyUO2mVTIZZdu/cHDJQNQ5KAXb/4dv/ibiYmhPImrPImLiYnh2IXfL978GzAHrd/7U0SAafMU/tZ87tZ87l2z+CVFmDbso6iEpMhBP3/9v7hO0N2aDcJ1MGU7s0rwx8//lJjJyJBtT4l+qoNBV9uPOogQGHUQITDqIEJg1EGEwKiDCAEANqxj4jjQyy4AAAAASUVORK5CYII=)}
+.fl-CMR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABIElEQVR4nO2VsUoDQRCG/9m9S4rcHbFJEwI+gWhhJxZi4SskhZ2NTyCCra/gq1hqZ2NtPCIpTCGIqE3iZnO7FlrYTeIsUcJ+9fDzMfw7Szg9xNwQcHtxM/88gI2rt4Xm1ULTSyAKcUQhjijEEYU4ohDHigqRBukgSYGEit1psWODRCVBUtb2rfd4v07lUQIhQvPAkCNnkW1bAM29KaUeil4va/DLF/IwZbJ+Pk5aFREAdM7G1YsanjR+bSPt0ORB93vZR/ndZzPUd91iMhDVW9oh76jWds4QPNKW8zNhnviVNTatfVL3vbzfLcyjyrakRtINzZ51eZR/lWZwnNfb1R8LmdGPHXuYkfQ+rujXEZAoxBGFOKIQRxTiiEIc/07oE9pZSdWcMk0qAAAAAElFTkSuQmCC)}
+.fl-CIV{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAVklEQVR4nO3OsQ3AIAwFUUMklDkZi6UyDgUFGeFwQ3Wvtr+u7BEJzxt9Zh6ifW3tdX5fU+sXGEQMIgYRg4hBxCBiEDGIGEQMIgYRg4hBxCBiEDGIGER+35UHFer6rH0AAAAASUVORK5CYII=)}
+.fl-ALG{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAClUlEQVR4nO2XX0hTURzHv+fO3btNZSU0F5sz3eYgJQ2lHDQEoyCFXnoIrIcKeoxgBL2NZD3Uk0XSQyj1kNlTUPTUQ9JfgjbKspT8A84UN5rLbO5P150enN6Gg8u5bqOH+3269/7O+fLhd87vnN8lONeKQogOBgriwxXEpYBSgeSkAslJBZLTfwdEFB+MBDgURlcI+6MwJ4iG47SWasOB5h0nj1UedoOQkgLZf8EfJE2xf4wEXqivIbz2z/dFvs5q7fcJrjoFzmUK5rRHcOMdMYjZ1687MdCAZ49HiMCvf0mOTUbvPjJ2d5R72ljNmTNkXyFDI9ikGWzArUaaIXnustXgF63FpDXvYvJnyxAB/AGJZshBbzblGUbFNcIRQ2sjTaaZ/JmrzLOIzX0TqkBfY/5hkWt3Mqk0AKLjiwvUNSfVzgM7TWuk0PKT56nJWQC/X76P9N1j5dgU25K1RCmQZXplzgnxeyyTnh6hvkaMxpDJKAZiy5ApmaXJEMwbckL6fS7zlQvJ8WkxsgRgquN02H87MTpRXCAZUbp9D7YlC+thiQMAR2GNI1QhhRKjE4u9/bq9DvFHTIxEHS/uc3qdAiC2DH2sknLgCeeE0rMLztfDzjfDtoGr4JQnnm3mU5tUZaemCL8mhYzHOwWHDUC5p83kPVsioLfV9FNV9tkah3cs/w1qunyeE3gART8YKeBrpfGNjdczDe8YNFtqnJRpwHGrgc/iz+XiAgGYqcRFt8R05ht5OIIj88gkUxvUNPFhfOHSdZoWWS8y5e1H/Qp6g2hekpaM8Fq+1rLefgiuOmu/T3DWKnDeVoPmDqN7jrREYU6A15Rpa3aXH2w2njha2dle6gZtq9Rf6VJJBZKTCiQnFUhOfwG378hqf6dvKwAAAABJRU5ErkJggg==)}
+.fl-EGY{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABj0lEQVR4nO2Wu07DMBRAr+0kbhuXqgUVUCmVGGDqAgMfwMCf8GHMbOxMMMJCkRAwVCxBiNIXCU1i+zKwsViyEXTwGS356OjKTkxumruwTND/DviJDzLhg0z4IBM+yIQPMkEQ0VGhZfpyfyrW9lc2DpciCAA+xw+UVfjKtrsqcNmcTR/CqIkoiywhNKQBB0LLYlxr2L8gnM7Q48XJNLkCpVlYp4yjVtPk6vHixMXpNCFVfIyG529PZ83esS6zSXJJWaTK1MXpMCHUSmWAyEX3e4GLDiAqmQFqa6v9hGQxQ10i6ri1F4ltrRaMhu/pC+pClvMgathp7Sck8zEAAdRBvIk6J4QEogOoAIhcjK219kFKZpRVmt0jFsTpaJCO7lgoWr1jyipK2h8j++/Q/PU6ex9ElbZS+SIdAgKv90JayxdJrdWvtw/+OggA0tHt52xYzJ9DsY6oQUkaxNXGTrzat3Y6XXsuuoQwXm2X+QRAU14Nq6tcbLk4CQBx2f/rLN3f3geZ8EEmfJAJH2TCB5n4AqXloLm/vkvhAAAAAElFTkSuQmCC)}
+.fl-MLI{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAUklEQVR4nO3OoQ2AABTE0AIJYU7GYlEEhhHKF7g+fbl04eK7Y+M+B3uAHZ7BfB3e/64gU5ApyBRkCjIFmYJMQaYgU5ApyBRkCjIFmYJMQaYg8wJi0gNHNrJ3SwAAAABJRU5ErkJggg==)}
+.fl-SCO{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAB2ElEQVR4nGP8//8/AxL49ONP2uKbK0+/ZKA98DcQmZ+gJcjFgizIiOYgCJh16Fneils///yjkVNYmBhbApTK3OUZGdGlsDuIgYHh3KPPYTOv3H39nequkRPiWJmmY6HEh1UWp4MYGBg+fPuTvOj6unOvqeiaICPRuXGaAqjRhAyYJu97gktOgItlbYbupAg1dhYmyp3CzsI0KUJtbYYuHtdM3veEkSF1L9bEhQwojz780YScmRgZUveSpIEM15DkYaiD8Kd8OCA195FhJsJBZPgGPyAv1NEdRK3oI9tjWBxEYfRRGPXYHQQBZPiS8tDF5yBSLaBK+iPgIEiB1h2ikuskg0cNpHQlqKZ0zR2COZSwgyCAoO/xAJLKMGIdREz0YQWklvIkVFKP3v2w7TrbueMh7uoYHcw69Myq4yxJdQ4JIQQHBGtsSloK5FTjf/8RDiMmJgZWZnIMJ00PCxNjR5Dy+kw9gqmbj4NlRar2zBgNUpsuQzZR+xuIXKgzI9U1DAwMRnK852pNw03FqeYgSEtvQxa+aJq87wmelick+ohseQ6pqmMQVa6Dq/kxuBpog6gJO7ga+YOrGzS4OoqT9j6mSkuPICCy5TnoBhuGyHDMIBqwGvAhPQBokAXlMc3a7gAAAABJRU5ErkJggg==)}
+.fl-WAL{background-image:url(data:image/png;base64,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)}
+.fl-IRL{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAUElEQVR4nO3OQQ0AIBTD0A/uEIIJpCAEeyCh2YFb33lZ2mqPStx5on2tFs179v6fQcQgYhAxiBhEDCIGEYOIQcQgYhAxiBhEDCIGEYOIQeQBF6oDwHbQAggAAAAASUVORK5CYII=)}
+.fl-AUT{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAT0lEQVR4nO3XMRUAIAzEUIoClOBfAq7KDEvGdshXkHfbxVl7dDKrA34GEYOIQcQgYhCJzKxueLRbyCBiEDGIGEQMIuEvAwYRg4hBxCBiELlLswVPbRadigAAAABJRU5ErkJggg==)}
+.fl-SRB{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAEVUlEQVR4nO3YS2xUVRgH8O+cc58z985Mp8zYlra0hZbOUEqlhEeAUDYoRDAmxsREQoIxMUYWbnRnXODC19KwYOdGFxpCIgsNJpq0XZhUlLaUp2BLaWk7z3vnPs499xx3Llxwq7mMkPjfnrP43e9858vNQZO7D8CTFPxfA/6epx/ER13WQR8PBv4NaMJvnaCZx4MBAJDWswm3t3mHtvKgosh4h6H71ftCLvgBk4WJvv8VW3bzQAJj5ZU9nrKkPlPin84gAR3v7bIfPoSvF3CXr72229f7YEnAD9NxgSKOjCMUGMvw5T1VxnSbBwDMf0iRDwBkyEA1H393hbd7cWkAAEXOocZBk1cotNeQCEm1iLqv8QZT7GHLvCY3TOp4CSenzdXiAkU3tTZulbR6yBGoABtmFZ9jRmhiFiEOSFghi1GzrqYmAjptrm8jmHIh6/NVmshKGeJKarLhVDuuGDFq1nvtF+cNV8a+AIZ8NaGqGgiBAhE+8FPIinm0ImPs3Ucsf9Hj5dyq1rPJXZom24c1W3Zm5rgkpXeNeI3b/vUVvbfoXb81qbeffbCuCRKZiO8Ta6ub3zyd6e9NJhaF+Lnn7TeyB/Z0nz5pPrdXNX+RvYXuE8fyY/tDq1lNrW/elN23FwAa0zK9urY6cSk9siM/urN8+au1SSaWJcZZ58lXsRxPeaJBnYcPep7XeuJ4om+rdlPTgnR6ZETPtmiVbHJBM44eNQsFUNT2Yl9coKhJLZH7d24nzFTPhx/MnTvvtrXdm5nBCKFDB0Pqd7x+qlatOlbdyGYASs0A0brV0pH367VaaLClB/JP4+bos87de7hcESEvl8vc9YAzp1yPRRN9ZJgxQnAilQZKGQ31nm4AkBK6nEljGoQBS6ZSBDBnYVygiAq5nsuIRIBT31M39yBMjL5emkwG9xfN7q4kwdgwuOc5rtMkEKo1FIxVVfNq8zibVfI52TSBc0SpalnQcKUc1rgQftAkkF+qIM6xIoe2UxmfCDq7yr9dpcvLCkLV8Um8pc/Q1EBX6qtlgHQsoIgeaqysAgIkQCwupgqDoW0DAGdh6PnpsUP2jZs45Czk3GexaKJBruOqhNRnr2uDm/LHjv4xNcUhdOuWXSqFOwpaRm/ML8gAFJG4QEgI8Yjlm5+fE+n06qVvwtGkHhSzbe1tL7+ECZk98w4qDlTdH1tLgzBU7NzYmXv+SCygiArlhofLU5+Rwd/NWzf4xUuZ/fsCxhRZ2XjiePjthdblFStzOZw6nxndGYsmGpTZtyfBioZDciNM7yVE02jDcWo1o1gwCyzTwZN1qbXwopzb0CQQkqQtZ96n0y2rK0JuaQstO6hU3OUV17Y8jmoOKKXtXafeikuzrh+05EB//9lP5Dv59N4X5DAklk3rNaBUzhxI8NGBjz+SUqkYQRFN/VeYZa9cuGjfvesGAdI1M2kkhor5w2OIxHa//hmoaXn6Hxsed/4HReWJA/0J6iPrMNy+rGsAAAAASUVORK5CYII=)}
+.fl-TUR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAC+ElEQVR4nO2WX0hTURzHf/fe3bu5zbs5bVFiZpaFmZpZkoEPQWDgQyQRGEIoERIkEmWYaCktgvmSRlDWgw+BgRFlEFE+aBlKBRKhObXITG3/dW7u/jnr4cq0qN2zzciHfZ++v8v53vPh3HN+5xKT6vWwlkT+b4DfFQOSUwxITjEgOa05IEWEOYpi8nIUaamEVousNn50TPhk+T9AZFIie75aXXaMNCSsfC6Mf/bcal+42xHg+GiAiLCuDtXhQ4Z7N0mWlcoAx/t7X3H9g6LVRmo1dFYmlZ7mPF0tjE1EDBTGCqmPlxraW4Fc2na+h09cl66IX7+tHEPEqTQV5YsEKVjGIgPCXSE6d5ex5ymhZKRy7qp5zmT+22AmL4cfGQ14fREA4Z4y/bXLQRpvZ1cIGgDg3g9RqSmSV2xLX30gZne2suiA5ANen7uuSTYiDI8CRQGArrk+LCYsIFVJcdAvPn8pzsxivTrRAACkjjXcaSWUDFOQz9bWUCnJqwBEb88Iem7gHU4EAMDno1KSyXVJzN68jd8txp5utLAgTk6FDmGdMjLJEPSizY4TURYW6FtMdPZOqSRUSm9nl6fttvxcOG9HdsdywKDHifj7B2xHyxynzgazdG42EadaHSBh4kvQM3tycSIAEEDIe/+BaLUJlnHXuTpkd7ANtbIprD7E7N9nfPFY8mh+fmZHPnK55YloGnje2PvMUXlGsIwDAJW8QZyeBYRChLBWiBt4yw99WArEx7P1F2QjivQtwPMA4KyqkWgAQJyaDk2D3RgRctU2gChKlbaqUnPyRCiatM3IvrT3+Y/DWFOEBwTg73vjrm8OlgltZv31puAtuyyCUJceIRL1WN/0TwrvttdUlOtbTARDSyVyunyPuv39g2j2B8Fq6axMZWGBu9HEDWL3qiiBAECRsVXXeDGupBgUv/SwgMfjae+YN99ATlfENJEASSIT9MqDRYrUTaSOFa02YcTi73sd8HPRoEQF9O+05n7yY0ByigHJKQYkp5/cUQYF7tV7eAAAAABJRU5ErkJggg==)}
+.fl-COL{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAV0lEQVR4nO3QMRWAQBDE0F0UUKAbgSg4F1AfTcqdIlHwX/pdFdUxDfgniBJECaIEUYIoQZQgShDVdd3Thq24Q4IoQZQgKg7UT53Thq24Q4IoQZQgKg70AcdEA7l49uPKAAAAAElFTkSuQmCC)}
+.fl-ECU{background-image:url(data:image/png;base64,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)}
+.fl-MEX{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAB9klEQVR4nGNkyHBnIAX8n76DJPXnhdRJUs9Ekmo6gFEHEQKjDiIERh1ECIw6iBAYdRAhQB0Hvbl/5eLGGc9vX6HcKBZKNP/9+/PHj0/PTu969fjmpf17r/b3GFhYxjXMYuPgJNtMikLo3btn7+5s/PTo4M9XD34xMv/////woaNL6rMpMZMCB/39IsjL/fGvyB8Bra9/WZ5+YOLl4ZIV4Xlw5cTdCycGwkFMnI+fXP7+7cPfX4xvn9/79eebkpoWMxv7H2b2Y1vW0ttBJ8+s//3s7r/fbMJsn3h4nj77wCLAz3XrzY+Qkl4FU1cRFc0jx1fQ1UEs/7+x8IotPvXg5TduYV4NWzuHX4x8H95/XDO9Xc/OXd3YivH/DzJNJk8bn7DyhfvHhRXkJ165LCcg/JJJ3tntkx4Ly3dmPWl2xrsvTkmIq5BnMpkhpCRvzM7yO1qDN9LTT01DR5rt14r3sjcF7PZ+//ldXlmQl1NB3oCuDmJmZlVSdtq6f4U5PzMT00//b0cL/pzgFhCf5O10fN8kCWljDnYe8kwmv2Dk4OCJDa05e2k//6PLbwwT5X4xPbuz6DGnc1xkCyMT+QUjI1W6QR9fPv/257ektBymFKndIIqqDjjgF5fkp4pBw7a2pyIYdRAhMOogQmDUQYTAqIMIgUHnIACTeay+AFxz0gAAAABJRU5ErkJggg==)}
+.fl-CHI{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABVElEQVR4nGNksFzGQDr4fyySDF3EACYamUs2GHUQIYDTQTycLBxszPR1DAM+B3lYSLqZS9DXMQz4HORvJxNoJ0NfxzAwMDCwIHM42Jg52ZkZGBiYmRm9LKX+//8vIsD+9+9/BgaGbz/+/Pz9j94O4uZkWVRn4WUpBRd5vS2IgYFhy9GncU0nfv7+RQcHoUTZ248/fUoOFkw49/sPNDD+/vvfOPeKf/nh95/p4Rosaej/f4aJq24+fPEVwn3y6lvD3Mv//v2nj2uwJ2oNeT4VGd4jF1/vP/dSXoLbQFWQbq5BT0MQ4GsjPWn1rZLJ5//8/VcWreVtLXXh9nu6OYgRs3JVkOR+8PwrnCsnzvXo5Tc0NXStXJFdw8DAgOkamoKhU5cNFBh0DmK8qi030G5AAYMuhEYdRAiMOogQGHUQITDqIEJg1EGEwKiDCIFRBxECow4iBADgA2AuB4KNlgAAAABJRU5ErkJggg==)}
+.fl-PAR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABh0lEQVR4nO2VMUvDQBiGL0cTweZaTZoaCzrYqVQnRaQgARddXPwLbv4OJxcH/4Q6+Ce6WWsF61BoO4RoUkmaeAmlQ7lz6FSXgwuYDveMB9/Lw8d7fNJHfRssEzBrgb8IIRZCiIUQYiGEWAghFhKlNGuHBXIp5+M4DsMQAEAppZTquo4QShOYakOu6xJCptNpq9WaTCaWZSmKIsuyaZoZCGGMMcbtdlvb1Neqxjosxt/R22un0Whomsa9J/5Sj8djx3FAeeXSvmu6XVmRb4cP5S3Ttu0gCLhj+YUghIPB4Hr0eFrZv6qubsDns53jjuyEYQhhiljuSQAAQsjSdnvBF4AlAEsv3ruSU3zfT5PJL0QI0TTtHB70Y/ui+XTT7b2Nhidor1arEUK4Y/lLHcdxFEWFQgEVUf/nM0jCw0o9wUkURbquq6r630IAAM/zZrOZqqqSJM1fMMaZffs5SZL4vj9vMSHEMIx8Pp8mcOlOhwSO7rN2WGDprr0QYiGEWAghFkKIhRBi8Qt1rJyjboHCIgAAAABJRU5ErkJggg==)}
+.fl-JAM{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACPUlEQVR4nM2YP2/TQBjGf2eFTgmqUGhVZaEDBdZIIIGUqIpaodAvQGlnFqS6Ox3aqmJBTCAG1KlDykdIpBCGDJGgQ+ZWogMCtaL8kZqJ/DmGRo7jnh2f7SA/m+/1Wc/7/u71nS3kAZZOO6x+oXrOf1M+RekGmYnBiGEPTycoz7E5gyHGbkWAOUX15pAbQNgrZKl2zsoxJ+1xuUkn2JuleFURMioNxWghxcFtcsmxuMklad5Ru6k0MIprYv2VaHecscwEH29FjO8C04c5Jyag22PrHY9MIUAA+SylHZmZUjwlKnwemE5/sbohqp/6pvsVSE+yty2LD1QTQnff5W6yVPvMyoY4+dm/HHTZ2R+WTDW+MN3n1k0WpsVnAzdDFRpkEx0+n5gcCSiyjgSff0x2GYqx0Ph0MTnmeq2LAPgCYNIwpIsvGCa71Mjs8okvDCa7RlfIkge+eou2pJBShPxgCmjIG59SPjEFNwQIwdpjXprySsLrtm6PnV22d0Wvp/V4fUMXymd5/0LOpNXRH7958lwDk12jF3UQhTggaBsSAnOZ6lvX8gDXJym/kZtPpaGfb+wWtUYK+SzNktpNvUVNtbsV7tLclwv3ojZkYbr8EurC1nfmD1k4ZP0rbem8YfqaHr7YbR2x21xd6zgS0+KR+qR21mHpKDi+2B3QYneEHapdYExuCoAvdp9BsftQNCLH5Caf+ET5NQ/vK+Z/+8vyMfVWBFYcyiXZn1XjqzRi+DvGcR0tJjd54BNx+6X3D0Suk/MEJZEWAAAAAElFTkSuQmCC)}
+.fl-HUN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAYElEQVR4nO3VsQ2AQAwEwTeiBzpBNEl3tPMy8ROwoR3sVjC65OI5j9GpfWRWG5a2asA3QZQgShAliGoHipyz2rAU6Zf9J4gSRAmiBFHtQHHd1YS1dgsJogRRgihBlCDqBQK6CiEiJIGwAAAAAElFTkSuQmCC)}
+.fl-CZE{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABGElEQVR4nM3QOwrCQBSF4euQDWQ7lq5CKytrlbS6BxsXIOgKBMEFpBBcgNikSKGFYvCBKQJaDBwVgyaZO49TzUwx/HzUHEx3h/PDmYnlalvvjCeLNbkxQUTJ9d4fzVvD2f54sd1DAidHqMT7xQUq8f1klyonyC5VfpCcFapfQVao/gTJmaQqFGSSqmiQnAGqckEGqEoHyemjqhikj6p6kBw7lWoQOxVDkBwXlcfUQ0RUS063bm/TjlQ+YQtqJFEQh36WKv7DEORnaRCHjUQJBlMN4oLBqgfxwmAVg9hhsNJBmmCwckH6YLCiQbphsEJBBmCwP0HGYLBfQSZhsPwg8zBYTpAVGOwjyCIM9gqyC4N5jsBgniMw2BOlSXcToqAhawAAAABJRU5ErkJggg==)}
+.fl-SVK{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAC80lEQVR4nO2XX0hTURzHf/fcf1PXlJZzM52U819SiRHhQ5SaVgpK4FNQJGRQPYgPZewlCCJ7EETEXlaECT5FEP0ZSvZQWCJS9qD90RmRNt019se5uXvvOT3cYTJw19xGPuz79Dvf3+9yPvwO555zKEIIbCeh/w0QqSSQmpJAakoCqWnbATHR08GunkBn93qHLi5EZjN2OORpx3o/9aaVv3ghdiCVDmGPN8Jhysu093vpkuLISq8vdppNLNnKSoQhO74DgDzjUK3cmhht46ONclVlpgFRUmJkMmr7bPLkFPA8AGgutwBF0ftKfA1NZNkPAESSqtvto59dsQJFybE0AlEMDwhB5lwQRRIKAQDKNlEpGmTOgbWzOSQydBy2SDQgjkUghTuEBcFdeggkiS6w6IZf+K+2YecCxfNkjVgSOU2CgRgakVB4vhTrdTw3TxZdyJgFAOyJSuLxImMWpd8Z6OgEACKKrDbRHWIQSGEgru4k2p29lkq9c0sJ5G/TChCIEsckGCgoysCySuxva8czDuwS6Pw9utd2z+GjeNGFDJkozxyuZplVUU4s0KI7iDJ3KbH0bjQyjTF2LmDngjJCBsMvZyB2oGhNnp7zoqLCCDMA9NhXYZWK/JBYLLPOOPwbowG5PMGp/INAUQSoeU4nUUhgtDV8TeW1l/UZDW5GI1JontMBADD0WFaxPyjFDqRyltkmljtO1zZ/SbenF1kCgiW05OD1ADCVYrDm1k+kZf/gMpqWPvVWcLb3i7HTAACV1tAXjZem7FdKz3SN+2h+oxo9DvS3VdR1f4zL+0Vlo0oyaX36s7tWjzaYjSH4XmNu6+PZeL2mqN85BapFbE314P6qS8O+IGLX+6lEfHBKf/ztE/HNSHxwNnlBE4de1Y49f3Yuz4L/3kZKsXuwee+xoYE40my2Q4qQyYisN3pGXP2T/pZyXcuBHdLtu1gQ4kjzb0CKmIoj/Pmzq7aH0viH+KJsESjR2naX/CSQmpJAakoCqekPlfMVJDZcDjUAAAAASUVORK5CYII=)}
+.fl-SVN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACC0lEQVR4nGP8//8/w2ACTAPtAHQw6iBCYNA5iAWXxKu7r4+suHjn2ruv738ysjKLibHr2cmZhxqycuDUQhWAJYTe7txvwLtEUuVycA3LC86D/YeEj717tvT8C9u4r4Jcu4t0e/99+UI7B2Hz7r2bl7+o/WNgYmBg6J8bysH+a/cRE4jM1/+cd6+8ZWRmpp2DsIQQq6gID8NXONfP5ZiCzAs4V5D1GyMnJ10dxCwiIsDwCc49d9Pz8XNJhIO4/9HONdgdxCIqKsTwgYGBwdSUV1ycbe5c9YQECUdHAW5uZgYGBjEB2pbsWNIQs6ioOMNrRUWOzZt1//z5Ly3Nrq/Pw8zMuG3b28jIa1KiNHUPAwsj4wFM0USWdxO364mLs0G4/PwsDAwMYWFiV69+O9L0MwGbFqo5CKso55/Pb978Zmf/cfbsZ3Nzvpcvf718+cvUlO//588PGGRp5xoGBgZGBob9mKLmDOeVHLXlzVVsbfn37v0gLc0mI8N+6NBHlkWTpn/2+8XASjsHYQ+hkwyGqvvX/VcIt7OT9/ISZmBguHDhy7GauTs+G9DUNThDCAJsGU4aS7yVSov/ePvRh9Vr1vzxeMlA4ySN30EMDAxMDP+sGM48YpB+xCBNa6cQ5SD6g0HX/Bh1ECEw6iBCgPHqQLsADQy6EBp1ECEw6iBCYNRBhMCogwiBUQcRAgDV7pTWHDweAwAAAABJRU5ErkJggg==)}
+.fl-GEO{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAB+0lEQVR4nO2XMUvrUABGj9auuqZNolRwEDejoC2utmAR/RF2FHcd/TPdinQojmI7tZ1FQ2hsUrratZQ4RORRkhvSm8fLgxwylPKl9/D13ptcPBlubjxYvhoNmZ9cJ2VkQlEIhcplNI3X18RG6/XQNE5OVhXa3MR10fXEhDQN12VrK75QpUK1yscHwN0dR0d0OlIqz88YBre3AKZJrcbpaWBwI/h+28Z1fz63WgDzuZTQfM5wyHAIYFlYFoVCYDCkoWaT0Yjra4D3d/p9jo+lhAyDfh/TBLi8xLJoNgODIQ1VKgCfnwCzGYYhZQMoCory05DjUCpRKsUR8nl8ZLGgWJS1+aVYpN0mlxNEhEK1WmIqPorCxYU48n9tjP+CNa/RWP3ulxfe3pa/3N/n7ExCaHWdv0Lq/rJMKIpMKIoNUrbsyU4dEaROSPi073RYLDg8DHu7i810ymBALid4jxA29PBAvc5kkowNMJlQr3N/L4iECHW72Dbb2/hnj8GA6VRKxe/GP2/oOrZNtxucDJ7rqrq8dp6epFZZu70cKxQCRw6ZQzs7HBxgmlgWV1eMx+TzUg3l8xgGuk6rxe4ue3t8fcVpyKda9cAbjUIDcfch2/bAOz8XjCmc1LMZqsp4LNXNnzgOqhraDUQt+14vMRWfchnHEUdStzFmQlF8A5f0ZKcOYn8cAAAAAElFTkSuQmCC)}
+.fl-KOS{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAADf0lEQVR4nO2XW0zTUBjHT7du7RiDjdlNM8kGLCIQNDINROSmoBGRxAc18RKND+KTiTGiIRiJxhhMjD4YLzE+mGhiptEXFC9IuCPxMhE2lHkZqMAudBvs1q1rfZhBQhisK4gx/h+annO+/M+v+b5+PYXUpXfA3yTOQgNM1X+g2fTPAUnikBmGUYgxkEImhGEOAACGOfGx/OqDGrEIQflclM8Vi5Dqg5r4WP5EgEImZOoPRx4KQUCTjpUVqEw/xrt6zMZB5+HdmeVFKqkYPXK+HQBwsTI3d9Vixzhx7qYuLVmSnSlXKUR1zaY3BitNzylQWb6yrmWApoHLQ25bn2Qe9TxqHSBJ6rXeSviDLi9pHyMAAK/0FsNnvMeIkyRlc/h2larl0pi79Z9CNFvylY9aBtgCYRK0YnvG1kJVapL4mtZgHyOuavVCAYw7fQCAF13f69sG+bxfeb9x3+APUKEh7vQ97fjm9pL2MUKAwod2ZOzclJKVjl3X6i24N3ogq903bPOgfG5PP+72BtzewDWtfmLVH6AmrlOGwSB94Vb3RKSuz7q/PNUy6pmZJqKi7v44mrPngRn3TLsqQojCZNPpjU1LRK4ZTHAnsXbvw7d9tlm3g1h+y1IS7DUlzTCHuq3LbP6i9JAwRbFqJWyBAABVRa1ZipHQvdUlPNOYNzQmitqNbWMsUX/JkP9OBBbr3rFSL0KIhQHap+muyHmDwOTkyXXKb2qp/U8DxfADKQn2cIVcWdBxorAdi3VH4cygU4dKmKQ4aXLbgdU6DhS2+/K4weWYzekVzC8QBNFHCzplwoiem8cN1m5u+GCT3nufTtGQw4tGugujt4zLoS+X1zPKhTfAM9njTz4rijCeWQ0FKQgKn6lphcJkq0kZeTzjoq56ut7pY3DoMVgWNRiT5hEI9wieGVMij6/rW0bR0DwCAQA6BxK/4pJIIi+1Z78bljMyjwZo0BF37HFxzfMCqyvsgZAg4QZjUrLEEQhyGZkz60OT1WuWXXmpOVXcMnmy3ZQo4JFZiuHa5tzeEYxRstgChZicPiQeJQAABgum7U7XW7A4xH+8sK13WEZF5ckKiKahfpt0zdKhs415uqHFoUmnD6l6siFqT7Zf+6bPKgCAOXwxMRVboBVLLA4fyrRbziC2BzQ+lyIpKIriDSdWNQQA8Afn+Gf8n/u3n3P9B5pNPwGS8WNdS2e4hAAAAABJRU5ErkJggg==)}
+.fl-ALB{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACwUlEQVR4nO3XX2jXVRgG8M+zaW7MQTT/RDqCEtMaXVjdOC+Napg12EVUFF1VGIbQhdRFXVc36nKNJJCSVhAUKd1EJGVXtUCS2sAI/7RKTdvElmWnizGQJPb98mOWsIf36nse3uf5vuc97+Gk+H+h6b828E/MGZoJc4ZmwpVsaDvHwEEOcLf0yQbZP03Yzwbpk3vkAAfBEV6ZJUPj9MgoKxijlb3sY5cUCq/JPvbSyhgrGKFHfq1jSKkcJ9nBKlkjN8kAw3RL5F3egayTYXayUtbIKunnZB2VGtSt0itv8rQQsllO0SKLpENa5Reeml7dIm9wvzw3XcIqMa96LR9RvuQYv09/GWOScBK0McmP06uTHKdPua3OjqX6XfYye+R6Jvi4An89bXzPo8qWyio1KnQX3cpZXpQq/LBJWUh7dY1ap2yEbfIVHdX4ixhmm4zOkqEFrGSfLKnGX8yHspIFs2RoCW3KoHK+Ajmc51WlTan4A1Oo0UPDjMqzrFV65BBXcZxzF3Fa6eQ8q7lR2SodXK3cUVmlxik7wVHGGJTnld1yjGsZuIiziR9YxmPKC/KkspROFldWqTEYB1gu6+QbeuVThlgoXdOTsEva5W0+o1dG6JblMjhLk/oIr3OBwjgPyQLplT9okmb5k/ukRR6WCQoX2MXROipVe6gwyil2cwOfM04L/coQf4Ehdiqr5Qw7WMt3nGaEZarNruo99Bsf8YEUFrJUeYYvOMRmmerrNrYrN3M7L/GzTNDERmU9LdWEqlaolS6OKJvA1/zEe3Kd0s45hbRzlvelU9nILQr66arsRq0eujT2cK88LvNlvjwhG+StxnLWmEOX4kFOKIflVkIzdyoPNJKxwQoVTvMJzTJP9nOm4YQ1BuO/4RSrJHyrXNNwtoa2bAodbFNC427qXR2XB1fyu+zyYM7QTJgzNBP+Bskhdgdhskt6AAAAAElFTkSuQmCC)}
+.fl-BIH{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAEmUlEQVR4nMWXa0xTZxjH/+f0wkW8gLhIwyVqCIE4KLf4YcCQRWGLRiERqiGysATDhgxiDQU6Ram7wFwyWphXNkwWpvuEmYxFVqgfoHIpQcqSIWDiBuXWAt2W2QLn3YeXFQTGbW39fzrnfU9Ofnme5/xyXga4zuezIyPpnp4u/f3moKC7AAQCdnaWIwSl2XXy9+rh+BgmtouSygCwAOLjferrf/Pz+7azczwkxBNAYqJvVNQuAB99dUxx+x0nANnCB9DRMd7YOATg1Cn1jh1CACkpe0ZG/m5vH6dMDIPiTGfUaR5oaspKb4RCVi6PyMwM2rpVQAjOnAlWKvWlpTp51THASUz8xTdWKyeVaicnLQpFNIBLlzorKvR0y2lM7PIlf38PtXpYqx3z9nalKxER3pTp4+q3XwFQS8vooUMP4uLu9/VN0z7euBFHt4qrjjuaib98qaamDwDHkcFBc0GB2Nd3S2Skt0wmNpksTU3DxVXHARRl/uggoBUqZEtr6+iLF7NZWcEASkujRCL3gQEzrdMnXzuqTqsBEYLKyl+mp60cRwYH/ygp6eQ4IhSyAIoqHcW0GhB1ZkPDS848ejQgLGyn45hWmKHFWdGZ/f3m7m4jZWIYInu3wY5Aa1TI5kwXF15JSZTJlJGWtk8mExuNGXJ5BMsyharkT79Jch6QLRbLXF5ei0rVy+MxQiFbVNSmUOg4jgCwL9N6gWh8fbc0Ng61tY3t3u1OV+g8FaqSP6tJdDYQw0CjMRw+/CAm5v7Tp9MA+Hz25s15Z8qUKXZhWmOoF4eQeWfOzHA9PaasrOCAAI/o6F2FhWKj0aLRGGTKFAAFGT/9H6CNtcwWvd7k5saTSsMAXL4cJRK505oVqpK/rH3rFQARApWqd2rKwnHk+fM/bc4khMn/4kTFdwnOBgIQG+uj0Rj27KltbR2jo33kSEB4uDchTN7V1E0zbWCGlqS725ia2gggPV3t6elCnfnsmbmra4IyAciVqDf62s1XaHLSQi+EQlYuDzeZMiSSfQUFYqMxo7g4nGHYvKupyrsHnQdki9XKnTunrajQ83iMQMAWFbVdudLFcYQQ5sPP0zbKZAcgGn9/j4cPf3/8eMGZoaFem2CyDxDDoLnZkJhYHxu74Mxbt94EQJlU99bLtPmhXhxCcOfOvDP1+qXOfPTIkFueBiAntWnNV9mtZbb09Jjc3Hjnzy84s69vmhAmt3xddbI/0L/OfOk/UyBgKVPlvXhnAwGIi/Npbh7eu7dWp5vYv98LQFKSX0SENyHM2XLJ6kz2maElsTnz5MmfvbzmnTk09JdON0GZAHyQ2uw8IJNp3pkuLrwLFyJPnw7ctk3IcSQ7O4Sezc+WSxgG759YgckhLbOF/mcqlb3UmRcvdpSUdM7NEUKYnDJJ1fcr9M6xQDQ+Pu4ajaG9fdx2NheLd/4Xk8OBGAZa7WhCwg8xMXX0nOnqyrt2LZY6czmTQ2ZocQhBdfWvAKxWotdPZmUFBwZuP3DgNak01GyeUauHcsokAJIPdtHnndEyW548MYpE7vn5rwNQKKLd3HgDA2b63d2ue4M+8w9zWRzCBR9s9wAAAABJRU5ErkJggg==)}
+.fl-MNE{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAEpElEQVR4nO2Yy48UVRTGzzn3VlVX9WO6e7qnmRlmHKAZGI2C8nBE0ZCIEsFoRDeaYEzcuHFldCExbokJf4BxYQyRxETdGB1BBSRENobFqIMEGZj39IN5dHd1Vd2697pQE3GhXU5Phhi/XaVuzvfLOadybh0c/eRBuJ3EAQB8Jae9tSYB1hsDizgAyGmv/sbYWvNA4tgQ2+jQWmP8Vf8D/ZPaBNQX0wNOWyK1B2hhc36xmGtLKL7SAENJdrgnKyRowOFB9fEsjNVWEi9yhnBn+pbH7SmQUo831XgTQwXbU39zeBWA9mb5Y7eURp2uSE7s/hQfTkkD4cvyn9/yx3P4UCaSQ4SS6Q5u3NeBKa77HZxw8UAXDCWYUOLHmrIIAUAo/nyPNgl+qqmRMgw4GOdsRzr8oQaLYYsuETJEQ0nKmWiR8XRBbskIw+TdMWc4wx1GJ6fx5DSzmTOcYV2W4JbckuFPFSDGsNPAwWQEl9aP6iTHBAdO1vYUqzf5yIz4Yt6b8lKHclCM682J5MG8N+mJkRKNzJDrWdtSaAAlDJ2KUIcoGeqzdaiZjaErnbcHocuEM9XgxLS3IOlwNzu8zl8Igw8m4WwVC2b8raL0FIuRlpr67VUBwhSTQgKSkSAzw503iwDAdqVFI6SCRYWYqEt6IKMRnKNFM20wGwFRBhoTrHWXKE0dgpHioJRUyAGC+QAP5N819k2MZnempy4sbQglDZjVVx/9NCgJM2+qQCEhT5KYUqsCpOZ82Gz7yyE3uQ4BmlIT7emc2CAWDg3eSI55adO90ujSDNGVKgQZgvYkEeq5CJetVkumOeEmRwtgBiMbmyXf3paKP1P4vLR1d3pKKzmUv2lZupO7znPdsXsSXingJoGBWmp1qtI6UKsZwlDpeT+46joHc8GSNBLMXxIg9FW/a7RWKM3Gt6bKSUc00QgbUvmKxTCoSbODuV+XsCFbB4ry2Z+qkJDu+UXDIbEcggat4Nl13xcT5SYwxwpm6/YmZ15LUBpFXRpxcr9d0J/Nt24RcXSUfeORTv3+hPvhLNQlAepQd2cnz5hE/ePf2XI8u6jiSyrUBBpq0j0xo7+pwI5o4yxCU6NQ3qVl7InBuUp4vhoULPOVO3bkWF/dvRQYoOFeU+QzqCrSPX6N5v3ZgW73yY35a6UOWGjdJeJwPVWhJ7oAQNtER3oxwcnEjhv1/dlwfzZMXa0xA3XcoCO9Km/lX8puvct3dxcAIzhEvA+VPcyZ7MX12GmqrCku1/0LN62X+60O0ohwZ7J+/Drbk2FFh17oaXCrVue2IXTOxHKwKkCIqOMc707K60199GcQCvttsqgxFxJobhMsB/q9G5Kh3tWR3c/klYY8XcGbrdJEz5DS6lyV9mbVR7MolO6z7dc2hYHiJoJGKbTzetF75xeYbOLFRXFxESBSuf4FEACcLos5j5oSAGDOD2Y8vj6mJQAAMfQnmjDnR465IiAANvr7rRmFUseveQ9njX05APDPVulcFUSEydUeoFsUKPqqEl6uAwJNtmFBsGIgAADAqbbtKv6rf67t020HxH/bFCWODa01CbDe2B9NbRHb2J5Vwcr1K/xL9CDNrJG0AAAAAElFTkSuQmCC)}
+.fl-GRE{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAjUlEQVR4nO2VwQ2AIBAEOeNXbY0K1NK0Am1NG8CfL8waj5N77Lx4QJgcZFe6cQs5zjXe637as3ssaH676SUUQrSaw8cSRcq5hOBxQhRCSErp82GLfFJNqPiP9vhk7oRE02XMoRq4E1J12TA7yyELKIRQdZkF7iZEIcRjl9XC3YQohGAOISiEYA4hKIS4AHgqGaljaQ/wAAAAAElFTkSuQmCC)}
+.fl-FIN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAoUlEQVR4nO3XMQrCMBTG8aZNF4dCjqF38BC9jCewew/WvW5ZdRKCliIk6eBa+R74KB2+3/rC4w+BQEzOuRA4td3o76uj2lafoZcskSi1FmlhEMIghEEIgxAGIbsLMu58kZwLrzmm9GvqmoNWkH2G6f8tKku+dndlDEIYhDAIscI3LbznGLd4GI3wG3Rsrzf/WB3xG7QtBiEMQhiEMAhhELIA6nsk3+obpF8AAAAASUVORK5CYII=)}
+.fl-ISL{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAiklEQVR4nO3XQQqAIBCF4ZnoMOIJqhN5ozqRV7DTOO2CMHgKUi7etxQZfgQRVZZd6uQYVOz0/l5xKYmIrkflhBpTx1ldMAhhEMIghEEIgxAGIWpmDdvt5bXva7wTSs793fAw3AkxCOEtQ+b6P0OOQYtFM5k2/jq+xCCEQQiDEAYhDEIag7R8Xju7AJnpHwq6CmgnAAAAAElFTkSuQmCC)}
+.fl-RUS{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAVklEQVR4nO3QMRHAMAzAwDhAQqAISjiMgsed00WjPegR6BSZOTqZ1QF/BhGDiEHEIGIQifHu6oZLu0MGEYOIQcQgYhCJ86zqhku7QwYRg4hBxCBiEPkANy4FQGq1SVUAAAAASUVORK5CYII=)}
+.fl-ARM{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAVklEQVR4nO3QMRHAMAzAQLsQSiWEM5ZSaBRB5mTRaA96BDrlijc6eaoDbgYRg4hBxCBiEMkYs7rh0O6QQcQgYhAxiBhE8v+qE07tDhlEDCIGEYOIQWQDqcoDnke1BF4AAAAASUVORK5CYII=)}
+.fl-ISR{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACp0lEQVR4nGP8//8/w2ACTAPtAHQw6BzEkt55daDdgAIYGSx2DLQbUMCgi7JRBxECjHeffBtoN6CC/9QAbQvv/vtHFZP+UyHKthx9XTX99qq9L6gRPhSH0K/f/9TDDveveKAQePDztz8DH0KTVz/UU+EtCJcPdhRvX3iP8gBiJKly/fbjb8v8e/9gWr79/Dtr/ZMUPxlZcY7P3/50Lrmf6C0txMfKwMDAwcbEyc4caC+mJsdNkoNICyEuDuYX737uP/tOWpRDkJd18+HX4S4Seiq8gryscuKcsR5SGw6+EuRllRJhP3zx/eyNT+QlOUkyn4GMNPTi7U8R9303H365cOuTjN+BL0jp5vvPvwqBB3efevPi7U9+lz1bjrwiIw2RFmUQ0LHo/tFL73/9+RfmLJHsK4MstXLPi+6l93WUeN5+/L25x4jk4CEvl/389VfSZ79u9NE/f7EUPrYZJ5mtd958+IUMkynKZZzsTEyMjJjibCxMzIwM3JzM5BlLjoN6lz9Qk+X+9///kh3P0KSW7nx+4+FXHxux8qm3yHMQOYlayG3vxdufDpx7K+2Lkqjfffol5rlv+a5nz9/84HfZc+DcWzKijIVUD1RMu6WlyHPz0VcGBgYWZsbM7ms2eoI8XMysLIyr9778/5/h09e/hy68t9YTzOm5fn6RFQszlmjFA0jLZZ++/imfegteMP749W/F7uca8tz8PKw/f/07c+NTvJeUmCAbXH2SjzSpBSOldVnP0vuueaf///+f1nElt/cahab9//+fOpVrzczboh773nz4NfAO+v///+Yjrxgsdsze+Jhyo6jjoP///1dNv/UXWyFJBiCn6qApYBR03TvQbkABLO8//x5oN6CAQdcNGnQOYjHW4BtoN6CAQZfLBl2UDToHAQAkbnbZgnge8gAAAABJRU5ErkJggg==)}
+.fl-NZL{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAEUUlEQVR4nGO8k1Gt0FPFwMHRMmV7y5Ttf//+Y4CBr9cm3g9K+3z8HAMDA6e6kt6J9TzaBd++/4LIsrIwNxd4R76++XzKQumyDJlZTxioAZg+Hz1zxTHy57Xb9fneuxblSYnzE6NNXlro4JQ4n03LXy/bpLF2hnRpGlVcw8DAwPR5YheXlupV15gXM5Y6Wqie3VzpaqOJX0+Yt/GxKje23HJGFhadgyv47Mw27blENQc5pc1aZuAgXZf/qL7/VkyhMPP/HQtzJtSFsrIwY6rmYGOdWBPcI/3rcWy+cKC7xoZZTKLCjRO3BmXMpJaDWP7+/dc4adshS7V5y6a+L2m6bBumMqcjL8HRwlCRkRFd9d5JMaytfS/vPFBbOUXA2frRs3eRefOOn7vHwMDAgMX95AAmCLX/+C3zinWvWhu49TWv+yY/659rpivHzsaKpvpfegkDE5Pu4dUCztYbd18y9G6DuoZ6gPH///94pK95JSLnMnwGqdYRtMxAU+LijZf4bWS5EZiOR/rbtdsQxs/Hz/GrZGAQJ+igFkueXh72/acf4lHDeEJAj6BBxAALEX88sjISfMvi1Pj6etm11ZabBDXNPY5LJRNVXEMQPHnxqXrXC04jnV/aOnhcw8DAwMKuIINH+vfz1/9+/mRgYGBkZWGTlsBn5xcCbmLnYje7LG3LLczB/vHHzz+4lNE1UWMCNjaWX79QHMfEpJQFQVya+ZMW7GdgYPj34+f9opbTkmYMGG79//ff066Zp8SMH9X1LVlzjE+nEK6dDNcwMDC0JJkI8XOiOAhCqSuJH19Xmpfg+OPOw6tusZ8OnxJcMvnn779o+m/cfyVdlq61bcG7TXsMpk05OTVWXxN7jOuqiWMt6+GAh4ttZYW956a5hwP5fRzVURwUG2h+elOFvqbMu017rjhHcSjKPqiqNCte9e8fegg5RPQv3XiKx0RX99Aqdnnpr7E522N08xMdMe2rM+cNd1bB46Av335VLbvMIir8kZN/y/6bCAfN64pb2BvPxcTwsKLzblqVeGl6v5xJYPHiD5++Y5ry9fvP2MIFqRVLfrGxq87vVuiqfFzUnPP0wsruGLgaSTHeA9VWaqvmV93dMb3CiYUFZ0YWEeSyfaTcdBUlHhj//////da92wml///8YW+tjJq478I1aMsGT3tIU0VixeQUXXWpr5du3EkuY2Rh0X+jAzdUQ1FovdSD/1IyWqs/4QkkrIDpzfJNVxyjuHXU71VXWpWuhrsGHaDG3vU7LywCO2ctP8Ktp6FzYAW3gRayrLgon+01ydynIvy87KQ6iJFBpZZUPTQFdCqpiQejDiIERh1ECNDVQT5O6uxsLPjV0NVBZYKvI52U8auhk4OcLZUup8nzrV1VennNpkYnPAUmnRy09/i9jruszEKCjCrKfvX7Pn7+OcAOYmBgkJbgD+ZzXapoLy8tgEfZaNVBCIw6iBAYdRAhMOgcBACp659w4wF2CAAAAABJRU5ErkJggg==)}
+.fl-GAB{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAAVElEQVR4nO3QMRUAIQzAUHqicIUofJwfZMAMS8Z2yFeQl+izlfJlB7wMIgYRg4hBxCASe2Un3ModMogYRAwiBhGDSLTxZzdcyh0yiBhEDCIGEYPIAasQBCyZeYC9AAAAAElFTkSuQmCC)}
+.fl-COD{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAADPklEQVR4nGNkqP/PMKBAkedhj2Gtl9TuP68YX0xiZRlAp3Cy/ChWn1KsOYX93893q1hez2D994MBp4PMhM+eemtMO9d4S+/qNqhT5Hn49TTz/T6Onw8ZIeJMuDTkqs3W5r9BC6co8jxcaxu3xiZe9tujZ01sj/LZ4K5hYMARQqxMv10k91/5qHn1owYVnYI1jtAA9hByED8qwPrJV3oHFV3jLb3rrLtDtU7v33N/7sdxvJyAxTU4Q8hHagcDA4OR4EVpzudPv0tS6BTkfPSsj+3jDmY8iqEOcpY4WK/TxcL4B8JV5bvLwMDAyPh/p1Pwp1+8EMHLH7VKzjd//s1DvFPgccT25+ebuSxvF7P++4VTMRM7g3DMb0Z4OWQtenKxZYYk5wusqpc9CMk72/n1DxfxrkHORy/7WJFTLibgtf4rVvCbTfo/I3LBKMLxdr55tovEQWSlP/6y116qnnIrlXinIMfRqxms+OOITfq/WMFvXuu/97/Il15oYkQrqZmZ/t7wNpPhegYXKTzXNuN2IpFOQc5H79djz0dwwMTOIBTzRzjm9y8W9t7rOb03c77/4UBP1NKcz5Fdw8DAYCF8hkgH4SrrsAJ4HG175lpyvvn+F3mIOLqDfKV2MDAw/P7H2nq12Etqt5nwWXepPaxMv3//Y8VjOkn5CCWOjjRtfeqGLIteDvlK73j6TdL9wNrOa/nOezf0Xs/hZ/lsI3oCl+mcLD9qtHvOedh7iu5+t4rlbgQHHtcwsTOIJP9RXPKDxZy19Uqx0Y6DaK5BDyFBtg9//rNY7d756ocoAwPDn/8sNZeqT741thM7tv+lLaYFVIkjNICSqPlYP3/5w/3vP3qw8bN++vibD1mEknyEGSrIACWEPv3mxaoI2TXE1EdwAM9HP5k5Wq8U9NzI/fGXHY9rcFYduAAt4ohMB1ExH1HqIFrHEWkOokMcEesgusURYQfROY4IOIj+cYTTQQMVR1gcNLBxhO6gAY8jNMD4/ZoE1esjSgDLm7ksb5ew/vuJUwUTG4Nw7G+hmD80iiM0wHhOQBGPNB3iCA3gLBhpl49IdhCt8xFpDqJ/HOF00EDFERYHDWwcoTtowOMIDQAAFgCC5DFSYt8AAAAASUVORK5CYII=)}
+.fl-GUI{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAASklEQVR4nO3OsQ0AIBDDwDz7T8CwwAhWCjpfnUiem8Ykpzpkdrdf3fw/g4hBxCBiEDGIGEQMIgYRg4hBxCBiEDGIGEQMIgYRg8gDf1IC4QzjTMkAAAAASUVORK5CYII=)}
+.fl-BFA{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACKElEQVR4nO2XS2gTURiFvzuTNI9biMEElaaCCxFEoa0tFQSrlFawoKjdq+BCN11XutBdKwVduNIuijvX7tWKdSFUDKIWoQg+UgXxEe0jNpOJi06JkaYz985AiuSsZub/OXxzz9zHiLdsLhn1BvhXDSA3NYDcFAyQiCPigTgFBCQHiB8PxCkooEGaBwNxIuTfwkgQ6wWBkcT+7tvNP5A8gYggmpAD/s0CAVoLS57xb+YbyEwRPexcR49gpusNJE8j1r5DEUKerDtQ9eTyn5pwPX7EjpIYArNGtaf6pWwW72Ek1mstkb/J8gPfQECkk/Rtwrs9tNaQ9Y4vFylMu3d6iuz3DLlD5G+Arc5S5tckuW5PNIDonlQw79rGyAG2e962vhYYfcb0J6/9TUVE1x0FIECGGNrPqV3unfdzjD7n54qCedhSB1pVzw7GDmKK9aulMpefMjWvbBu2dKd9bqkmDWAKPi7qGesCHWt1aejL6BnrAvW2uDT0Z6g9ghtJB2hfkoys3C6XuJZlPEvBqjxskexN6gDpnIf6/8rr5TeuzvB+AeDJZ6500p5ySn0ZXqkfj5RHyBBOXpbNxCwXHjk0wPwSlx5z/QUrJYfbUI9NGagjRTrGXJ5zU0zMYperqnaZu3OcfcibH6SitG1VBlJeh4bbWShy6zXFDbeRkMH5PWyJMJ5VMNdZGFslHzyvMTubK4F6BFKOzDsNqNGs6j/9cw1QDSA3bTqgPzKZf+fW5u+FAAAAAElFTkSuQmCC)}
+.fl-MOZ{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACqklEQVR4nM3Yb0gTYQDH8e/Nlea/LcmNNSNtJWNhEiQZg/kPelH2wmRlSQZKii/E/khESIhJCQUKBsFeiChEL4IowheZb1LKoogosUTniyyJUAIbWdqeXkxy86Yp7O72497cw3N3n7vnLyd151Jbji+WKIkkYMSCu4bhrVpbYBEEzMZRfYq7OVpz/oEC8bioK+O3XkNPKAh4vR13DRNbtPLIQMB0AhWV9GZp4gkHAoRERwENbuZjogMUyNNdnDjDF6OanlVBwLckyqvoc6jm+R8I+KOj5TDNxfil6AAF0ptFRSXTCUp71gwC/GbTbNft+QKXpqBt8CnIJEldqaYOi2Xtr7HuiFWOeMTNpdOv8AsE3AcjEgodYSmf4SpMuRDPEMkMw0PoD6owCtmqgSbADPlw1on/Be0OnNAnq/YTqhUAhfahJEQhh4YY9zHg4k0eTd0cdXDahzmwYfoB/eBfuqIHapF8ketCsk69j3NWSooTZw0N19sfZWZmOOy2YleiXd/Ie7gCk8tvMQJupOEIgWRbjVe0jXHPvrtt4HFcXLLBaN24yTL0Mdk0aku5Mc5ChB67cnTyotHv3On1Wa3Wzs5Om81WWlrq9Xqff9gTVtMDOZH7PGGabBCOwy2301yekZ5mHPNKmWljugVx7eTbuskpW1DNOahH8kSOsphlY2cGHoBoRAwiyhCxiAuIl8zl806rYS9iEB7EzqCSQsSlpVNFJ8ZwS0c8+GEutDAFZhA63WDugSdFRcotHetYXDEZ8ZwnL1sxDOsBOaEJDIpiCDcPyaODKqgKO0WoD9oMzbBfDUogq4L2QgukqqdZGSTBMahfU5MqDzJAEzjVpgQiA9mhFbT7ExIKKoEG2KCZJggUD5fhoJaUQPQA6dAKO7S2AKDnCFyEqPml9xcYiuxmiiJEYAAAAABJRU5ErkJggg==)}
+.fl-ANG{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAACa0lEQVR4nO2XT0jUURDHP7Prav6LwCUVU0oSiohIqENhf1giqQgpMrSLUicpBCEiOtQhQxBzw0qxhERCyaKCPEghUV7y0F8oTSoV7Y+7S5Bura3rdEgpI91d96eF7Jc5zcx7fN7MGx5PlP9Lpn8N8KfCQP4UBvKnMJA/zQ8gE0RCGWQaDxQxk0V3wArpEA2PDQaSmTwd6yAf9oIJ6mAtFILLICIN1iLQRBQ0Aa1CnagDzQl+nyks+Dtkg1wAXHAETgHghkVzX6E49Dz6Bu1Fm9GkCX8V2ou+Q2MNqFCQC6LQPvQjuvo3pxUdRB+hGQYABTllK+EQfIY0eDHhdEI7dEC3AR2LuBtwqjkW39MpOHuw5jHg5W2FAUwSiGXb5PSJKZNrKlAnrc2B7jatBZZ3thT3ALu2/z3a0kRjLcmJodNIoGP/qktiorGf0Vq7Ji2eFIqNwZbFqE/cXw3oV6AVMpvlQjk+J8/buXWVgnwRGQ8dPSy+QcYcLF9mQIWC63rmGnnQwvdPtN3m0jnSUmXVChnqxV5KQZ4hNAEAJSdKfNwkT26O9DzjQyfX62mopquD9KVG0QQAdNmO4zUlRZKS/MuZmiKVpQz38+Q+F8vJ2WEY0DjUNLJYuHdDN6zHbKb/PZ4RoiJJW8LYGJXV4v6mx4ppe8i1m1LfhIb87/Q/ZV4vfQM4XGTtlJddZKTT2ib7DsrQMA4XJ8tk626xJrB/jzbUaLYtVCD/FfqphfF8GWLbFmyb9EqjdHazIArPyMSxTGzeSOEB9Xjweik+LqOjoTIZYyVF0lSHxTKbd2iONT9+HbOpMJA/hYH86QdqPzIIyCzI9QAAAABJRU5ErkJggg==)}
+.fl-CAF{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAABc0lEQVR4nO2XwUoCURSG/yszhUS08REUXPQK7iQ3DYgFBtnWnkAkAseBiKAnmJaSYIgRNZuRVvoKLlr0Du6McUZPCyVtmOnKhbFZ3I+zmDuHc+43c8/mAqD1UNWpqk59LwPjCrcTJAPjGjebdAgMBb8pFGwAlnUMHircJL7CUtzyMPxC5fJTIjHfRCgilkK53LBSeQRQLL4wRqZ5CaDXO+n3j7bvtDy8atV0nB0iEMF1lXr9jrH5H4fdgBGWa0IXniGsL1qti4VQt3vKrYxIaDVDjFE+/97pnDnOrqa9KYrnef4J2wKrLdPpz1rtvt0+B1AqPWezH6PR4T8IpVLLp/E4Y9uZxXIwKAH4SQVyMHExCU7tJ73UnqgRCWOEzhDpunDXhOiHRIUU4iGFeEghHgoRiVWy2SwsRZ4H4bZ4ECtEw4LxGpwyNDQ1wbaxOzIpxEMK8ZBCPGInhMU1QySM8KuDLt42dn9ICvGQQjykEI/YCX0D4x6rZXbMDJMAAAAASUVORK5CYII=)}
+.fl-IRN{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAES0lEQVR4nO2WS2sUWRTHz7m3uqq6q/qdhybKMDpiAsGAKAkhENp1Zudiloor8wn8DLrxG8xG8AO4cKW4ElzFNGiSgUAc09p5dVV3petxq+45s4hmYBymIRmii/xWh8v9H36Le++5+MvvDQaGHwbxvQX+yZnQIM6EBnEmNIgzoUEYv1399ZxT3+7vp5R2En/IrgNAza60wx2l06pVJqaSVVSkvKiriYadmtKqapfb/T3HyG8GrTFnRICoF6qfD3b2os5woY6IjmFr4jCL9mNvzBlNdDJSqO9GnYy0l3SH7RoADufrfx60gJkBTJlDwlqhLGp2OUhCYh5zRkMVA3CURRWzWDXLljD3I1+i6MY9G62fyxdSStvhninMUEUCsGZXIhUSU08dmJhzc04hl+8lgYHCi3tD+epPxXED5W60X7FKcZoQ0U/F8QPVJ6A4i3JSlkzHkmaUxabM+ao3kq8DM+9FHWbOdOYnPWYO1EGcJczciXxiOtrwbZGR9uIuxXGYRmEaURR5cTcj/R+Ro+IwwszdJFBaHa0j84kmKwVBtrXlPX6MRNUHD+TIiCgWT9Lw+Ieao8h7+DB8+dK4eBGUYq3l6Gj44oX36BEnyXcQ2r57156bUysrwnWBiNNUuG6yvGzPzm7fu3faQurdu+zTJ+p0jPFxAADDQCkBwLhwgXw/29xUa2unKpQ0m/bMjFpfx3weANAwQAgAELat1tbs2VnVbJ6qkCiX0TRFsahWVwEAvgol79+LchkMQ5RKpyqUn59PNzbyt24FT55wFKFhoJQchsHTp4VGI9vctOfnT1VIlErWzZuYy+UXFnaWllBKQNy5f7/QaICU9syMcN3jdT7BO8ScvH1rTk5+WlxMP37ELDMuXx579kytrlrT04B4vK4nGK6I5tRU9Pq1e/s2JwkROYuL0atX5tWrx7YBAGBm3e0yM2eZDgJmpjAkpZhZ93pM9PeGbwutDyPa87LdXWbWQcBaM7P2/X+PfC0ojimOmZn6fUrTo3XcWVpKt7ZASlaKw9CcmCDPA8PQnQ75fm5iQlhW1mqhZXEc607HunYNALJWCwBQCPL93OQkBQErRVFEe3vmlSvoOF8iSmXttn39+peIlECkOx1raoqCALTWnsdhKM+fl7Va1mqhbeP2nTvW3FyysiKHhpI3b7BaFZaVn5tLVlchy7J2G23bmphgpShNyfd1pyMrFWt6Omk2c5cu9Z8/N4aGsFDILyyk6+vZ7u7hpZNjY/LcOfa89MMHiiKjWjVv3EiWl2W9nqysiEoFEQuNRtJsAnO6sQH5vBDCbjRwY2RE5HK63xelkv78WbguSClsm/p9QOQwFKUSAYDWwnXZ9zlND9sdRdB1UQjhuhTHQMRBgMUiIwIiInIYQpqKeh2JdL8vymXdbgvHAcOQhYI+OADD4G4XHYeVkqUS/oEIJxv4/y8/3Bf2TGgQZ0KDOBMaxA8n9Bc9jv946oZ89AAAAABJRU5ErkJggg==)}
+.fl-KSA{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAIAAABAJy5dAAAEdklEQVR4nO2WW0xbdRzHz+n9fnqjpVAutQgdZVzHZQwGc4xtjDhZcLIgXkIiYrZEEvVhS0xcQuKLybxlDzN7M3M6XRQ2gQGxZLhCoVw7KbRAgdJCqacUTs857eEcH5bMW8JZAHWJ/Tz+8/v/v5/876CqIQd4mmD81wJ/JSpER1SIjqgQHSzaiji52r8BgyDIY3OxCI6F8UeN8OY6JBRTFBUnVy/5vSpIuRLwBZB1JoNJUUCYCIMgSFHU3gsdSMmMV8QyGAwxT6iWKm/9/GP/L5bWhveudd4Q8vjpialxcvU6ElRK5MWGPIdnvsNqEnD5BEl4fl29/3DwQvXrbCYLEohbb31WkVly837b9nE0S5arzwjh6OnCY40VL/E4XDaLrZYqX32u9u5Qb67eWFN0HMVRx/Jc73j/3MpC54gpLf4Zy8wYgiEKkbQ6/2gIR4sNeUcyi+ViWVNlffPJBqkQ2pWQMTE1WaVd8HkAACApkiRJgiTsbqdUKJEKobmVxXOHT5dlFL1b82ZpesGDKSubya7MLuVz+d7AWoQgivcdGHKMy4SQ3e28M9y75PcgGLIroT7bAAVQyWqt3T3LYXFumzt0qoQJl900aXZ650M41vr1p1+abn/cdp2kSBaT2TliytTt67MNKCUyAZfHZXGGHRMjs7aitBwem7Pk92iVmu0TafaQa9Xt9Cy0W7p1qoTMZENRWk5GYlp1foV/A4Y3Awu+ZYNW3zXaV/BsTrbOOOSYGJt7eDSrRCONUUFKLIJbZsbeqWlaWlvGI3jtoVOu1aVYaczcyuLOhWQiSCqSjMzaFGKZF/YJuPxp9+x35g7L9Nj+ZINSIn+5rKbxWJ1CLDPbrf4gLOIL2y3d9WU1CB5CMFQhkf008aAiq6R9qOdi7XmnxyXiC7dPpFkyNIyZJs0tzze2W3r6bIMBJOjyudeC8AtFx9+ve9vqnDRoU1q+uOz0ug4bCxsr67AwvkWSPeP9ASSIYIhMBGnkKjgUDGHowMxorn7/9nEAAIDb/4eq8o4srnmaTtTr1AlOrytBGXf5qysHDXkN5Wear148X/1ahIgwGSz/Bvzht5+rJIqUOJ0HXpUKJMak1DARiZer9bFJafH6cx9dYDGYJ3LLzHbrwPTozmdIr0mKgRT62CQum5MYE3+9++aZgyf9Qdi/AX/yxgdtg/ear166O9yrghRKibzUWGBz2atyy9+qarjWdSM/JQsL469caSm/dLax4mxldmlZRqHVObmrGXoMn8NDw9jv3UCQxWRFiMjfKxViGby5/ujQURS1RZIAAPDYnESV1rE8T1Lk3gj9azx1j2tUiI7/k5BCLNtBL/r/0GNePHSqJD0/QhAAAIAgIBGIhTwBm/mnETZQZIvcCuFoCMcKU7N/GLyHhjEv7Pt+oGvvhb7pv2N3O7UKzSYWwiM4FsZxIoKG0T/WiHkiJoPBYXP4HF4MpMjSpfM5vMLU7H9ECACA8fmp8fmpJyx2eObRMCYRiDQy1ZNHRC9GOqJCdESF6IgK0fEbdqnoNZ+2LOUAAAAASUVORK5CYII=)}
+
+.hints{max-width:1240px;margin:0 auto;padding:10px max(3vw,14px) 26px;display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);font-weight:700;font-size:13px}
+.hints span{display:inline-flex;align-items:center;gap:7px}
+.hints kbd{min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:rgba(255,255,255,.12);color:var(--ink);font:800 12px "Barlow Condensed",sans-serif;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.hints{display:none}.box h2{font-size:24px}.panel .box:last-child{order:-1}}
+@media (max-width:600px){.card{width:19.5%}.pitch{margin:8px 6px;aspect-ratio:7/10.6}.tile{min-height:52px;padding:6px 10px}.tile b{font-size:16px}.tile small .fm{display:none}}
+</style>
+  <section class="panel">
+    <div class="box">
+      <div class="hd"><h2 id="pTitle">Challenge 1</h2><small id="sysTag"></small></div>
+      <div class="mgr" id="mgr"></div>
+      <div class="eyebrow">Requirements</div>
+      <div id="reqs"></div>
+      <p class="rules" id="rule"></p>
+    </div>
+    <div class="box">
+      <div id="slots"></div>
+      <div class="tries" id="tries"></div>
+      <button id="checkBtn">Submit squad</button>
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<div class="hints" aria-hidden="true"><span><kbd>Type</kbd> Search player</span><span><kbd>↑</kbd><kbd>↓</kbd> Choose</span><span><kbd>Enter</kbd> Select / submit</span><span><kbd>Esc</kbd> Close list</span></div>
+
+<style>
+dialog{border:0;background:#0f1014;color:var(--ink);max-width:min(560px,94vw);padding:0;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(3,4,6,.78)}
+dialog .in{padding:22px 24px 24px;border-top:10px solid transparent;border-image:var(--knit) 1}
+dialog h2{margin:0 0 8px;font-size:32px;text-transform:uppercase}
+dialog h3{margin:14px 0 4px;font:400 20px Anton,sans-serif;text-transform:uppercase}
+dialog p,dialog li{font-size:15.5px;color:#d9d6cf}
+dialog .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+dialog .btns button{min-height:46px;padding:0 18px;border:0;background:var(--acc);color:var(--onAcc);font:400 18px Anton,sans-serif;text-transform:uppercase}
+dialog .btns button.alt{background:transparent;color:var(--ink);border:1px solid var(--line);font:700 15px Barlow,sans-serif;text-transform:none}
+dialog .score{font:400 64px Anton,sans-serif;line-height:1;color:var(--acc)}
+dialog pre{background:#000;color:#f6f4ef;padding:12px;font:15px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.x{position:absolute;top:16px;right:14px;width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1}
+#statsDlg{max-width:min(620px,96vw);width:620px}
+#statsDlg .in{max-height:90vh;overflow:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.kpis div{background:rgba(255,255,255,.05);padding:10px;text-align:center}
+.kpis b{display:block;font:400 32px Anton,sans-serif;line-height:1.1;color:var(--acc)}
+.kpis span{font-size:12.5px;color:var(--mute);font-weight:600}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:13.5px;font-weight:600}
+.bar .t{height:20px;background:rgba(255,255,255,.06);position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 70%,transparent);min-width:2px}
+.bar.me .t i{background:var(--acc)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.pick{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.pick b{flex:1}.pick small{color:var(--mute)}
+.todayBox{background:rgba(255,255,255,.05);padding:12px 14px;margin-top:6px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#teamDlg{max-width:min(760px,96vw);width:760px}
+#teamDlg .in{max-height:86vh;display:flex;flex-direction:column}
+#teamQ{width:100%;min-height:48px;border:2px solid var(--line);background:#000;padding:0 14px;font-size:16px;margin:6px 0 10px}
+.clubs{overflow:auto;flex:1;min-height:200px;padding-right:4px}
+.clubs h4{margin:12px 0 6px;font:800 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a9a6a0}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cbtn{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left;font-weight:700;font-size:14.5px}
+.cbtn:hover,.cbtn:focus-visible{background:rgba(255,255,255,.1)}
+.cbtn .k{width:30px;height:28px;flex:none}
+.cbtn em{font:800 12px "Barlow Condensed",sans-serif;font-style:normal;color:#a9a6a0;min-width:16px;text-align:right}
+.cbtn .cn{flex:1;min-width:0}
+.clubs h4 span{font-weight:600;letter-spacing:0;text-transform:none;margin-left:6px;color:#8c8983}
+</style>
+<dialog id="teamDlg" aria-labelledby="teamH">
+  <div class="in" style="position:relative">
+    <button class="x" id="teamX" aria-label="Close and use the default colours">×</button>
+    <h2 id="teamH">Pick your club</h2>
+    <p style="margin:0">The whole game takes on your club's colours. You can change it any time from the top bar.</p>
+    <input id="teamQ" placeholder="Search clubs" autocomplete="off" aria-label="Search clubs">
+    <div class="clubs" id="clubList"></div>
+    <div class="btns"><button class="alt" id="teamSkip">Skip and use classic gold</button></div>
+  </div>
+</dialog>
+<dialog id="howDlg">
+  <div class="in">
+  <h2>How to play</h2>
+  <p>Every day you get four starting XIs, each with players missing. Type in real players who would put the whole team on full chemistry. You get three submissions per challenge. Squads are as they stood at the start of the 2023-24 season.</p>
+  <h3>Modern chemistry (FIFA 23 onward)</h3>
+  <p>Each player can earn up to 3 chemistry from other players in the XI, wherever they line up, who share his club, nation or league. Club gives +1, +2 and +3 at 2, 4 and 7 players. Nation gives the same at 2, 5 and 8, and league at 3, 5 and 8. The manager counts as one extra for his nation and league. Players out of position earn nothing and count for nothing. Full chem is all 11 on 3, a team total of 33.</p>
+  <h3>Classic chemistry (FIFA 21–22)</h3>
+  <p>Players link to the teammates they're connected to on the pitch. A link scores +2 for the same club, or +1 for the same league, plus +1 for the same nation. A player in his natural position reaches 10 when his links average 1.6 or more. With a manager bonus (M: the manager shares his nation or league) or a loyalty bonus (L), 1.0 is enough. CM and CDM are related positions: a player in one of them needs a bonus to reach 10. New signings you add have no loyalty. Full chem is all 11 on 10.</p>
+  <p>Scoring: 3 points for clearing a challenge on your first submission, 2 on the second, 1 on the third. 12 is a perfect day.</p>
+  <div class="btns"><button id="howClose">Kick off</button></div>
+  </div>
+</dialog>
+<dialog id="statsDlg" aria-labelledby="statsH">
+  <div class="in" style="position:relative">
+  <button class="x" id="statsX" aria-label="Close">×</button>
+  <h2 id="statsH">Your stats</h2>
+  <div id="today"></div>
+  <div class="kpis" id="kpis"></div>
+  <h3>Daily scores</h3><div class="bars" id="distBars"></div>
+  <h3>Challenges cleared on</h3><div class="bars" id="tryBars"></div>
+  <h3>By chemistry system</h3><div class="bars" id="sysBars"></div>
+  <h3>Your go-to picks</h3><div id="topPicks"></div>
+  <p id="endNote" style="margin-top:14px"></p>
+  </div>
+</dialog>
+
+<script>
+// Squads at the start of the 2023-24 season (after the summer 2023 window).
+// Format: name|club|nation|positions (first = natural position)
+const LEAGUES = {
+  'Premier League': ['Arsenal','Man City','Liverpool','Man United','Chelsea','Tottenham','Newcastle','Aston Villa','Brighton','West Ham','Wolves','Fulham','Crystal Palace','Brentford','Everton','Bournemouth','Nottm Forest'],
+  'LaLiga': ['Real Madrid','Barcelona','Atlético Madrid','Real Sociedad','Athletic Club','Girona','Real Betis','Villarreal','Sevilla'],
+  'Serie A': ['Inter','Milan','Juventus','Napoli','Roma','Lazio','Atalanta','Fiorentina','Bologna'],
+  'Bundesliga': ['Bayern','Dortmund','RB Leipzig','Leverkusen','Stuttgart','Frankfurt'],
+  'Ligue 1': ['PSG','Marseille','Monaco','Lens','Lille','Lyon'],
+  'Saudi Pro League': ['Al Nassr','Al Hilal','Al Ittihad','Al Ahli','Al Ettifaq'],
+  'Liga Portugal': ['Benfica','Porto','Sporting CP'],
+  'MLS': ['Inter Miami'],
+};
+const NATIONS = { ENG:'England', ESP:'Spain', FRA:'France', BRA:'Brazil', POR:'Portugal', GER:'Germany', ARG:'Argentina', NED:'Netherlands', ITA:'Italy', BEL:'Belgium', URU:'Uruguay', CRO:'Croatia', POL:'Poland', SUI:'Switzerland', NOR:'Norway', DEN:'Denmark', SWE:'Sweden', UKR:'Ukraine', JPN:'Japan', KOR:'Korea Republic', USA:'United States', CAN:'Canada', MAR:'Morocco', SEN:'Senegal', NGA:'Nigeria', GHA:'Ghana', CMR:'Cameroon', CIV:"Côte d'Ivoire", ALG:'Algeria', EGY:'Egypt', MLI:'Mali', SCO:'Scotland', WAL:'Wales', IRL:'Republic of Ireland', AUT:'Austria', SRB:'Serbia', TUR:'Türkiye', COL:'Colombia', ECU:'Ecuador', MEX:'Mexico', CHI:'Chile', PAR:'Paraguay', JAM:'Jamaica', HUN:'Hungary', CZE:'Czechia', SVK:'Slovakia', SVN:'Slovenia', GEO:'Georgia', KOS:'Kosovo', ALB:'Albania', BIH:'Bosnia and Herzegovina', MNE:'Montenegro', GRE:'Greece', FIN:'Finland', ISL:'Iceland', RUS:'Russia', ARM:'Armenia', ISR:'Israel', NZL:'New Zealand', GAB:'Gabon', COD:'DR Congo', GUI:'Guinea', BFA:'Burkina Faso', MOZ:'Mozambique', ANG:'Angola', CAF:'Central African Republic', IRN:'Iran', KSA:'Saudi Arabia' };
+const RAW = `
+Aaron Ramsdale|Arsenal|ENG|GK
+David Raya|Arsenal|ESP|GK
+William Saliba|Arsenal|FRA|CB
+Gabriel Magalhães|Arsenal|BRA|CB
+Ben White|Arsenal|ENG|RB,CB
+Oleksandr Zinchenko|Arsenal|UKR|LB,CM
+Jurriën Timber|Arsenal|NED|CB,RB
+Takehiro Tomiyasu|Arsenal|JPN|RB,CB,LB
+Jakub Kiwior|Arsenal|POL|CB,LB
+Declan Rice|Arsenal|ENG|CDM,CM
+Martin Ødegaard|Arsenal|NOR|CAM,CM
+Thomas Partey|Arsenal|GHA|CDM,CM
+Kai Havertz|Arsenal|GER|CAM,CM,ST
+Jorginho|Arsenal|ITA|CDM,CM
+Bukayo Saka|Arsenal|ENG|RW,RM
+Gabriel Martinelli|Arsenal|BRA|LW,LM
+Gabriel Jesus|Arsenal|BRA|ST,LW
+Leandro Trossard|Arsenal|BEL|LW,ST
+Eddie Nketiah|Arsenal|ENG|ST
+Emile Smith Rowe|Arsenal|ENG|CAM,LW
+Fábio Vieira|Arsenal|POR|CAM,CM
+Ederson|Man City|BRA|GK
+Kyle Walker|Man City|ENG|RB
+Rúben Dias|Man City|POR|CB
+Manuel Akanji|Man City|SUI|CB,RB
+Nathan Aké|Man City|NED|CB,LB
+Joško Gvardiol|Man City|CRO|CB,LB
+John Stones|Man City|ENG|CB,CDM
+Rodri|Man City|ESP|CDM,CM
+Mateo Kovačić|Man City|CRO|CM
+Kevin De Bruyne|Man City|BEL|CAM,CM
+Bernardo Silva|Man City|POR|CAM,CM,RW
+Phil Foden|Man City|ENG|CAM,RW,LW
+Jack Grealish|Man City|ENG|LW,LM
+Jérémy Doku|Man City|BEL|LW,RW
+Erling Haaland|Man City|NOR|ST
+Julián Álvarez|Man City|ARG|ST,CAM
+Rico Lewis|Man City|ENG|RB,CM
+Matheus Nunes|Man City|POR|CM
+Alisson|Liverpool|BRA|GK
+Caoimhín Kelleher|Liverpool|IRL|GK
+Trent Alexander-Arnold|Liverpool|ENG|RB
+Virgil van Dijk|Liverpool|NED|CB
+Ibrahima Konaté|Liverpool|FRA|CB
+Joël Matip|Liverpool|CMR|CB
+Joe Gomez|Liverpool|ENG|CB,RB
+Andrew Robertson|Liverpool|SCO|LB
+Kostas Tsimikas|Liverpool|GRE|LB
+Alexis Mac Allister|Liverpool|ARG|CM,CDM
+Dominik Szoboszlai|Liverpool|HUN|CM,CAM
+Wataru Endō|Liverpool|JPN|CDM
+Ryan Gravenberch|Liverpool|NED|CM
+Curtis Jones|Liverpool|ENG|CM
+Harvey Elliott|Liverpool|ENG|CAM,RW
+Mohamed Salah|Liverpool|EGY|RW
+Luis Díaz|Liverpool|COL|LW
+Darwin Núñez|Liverpool|URU|ST
+Cody Gakpo|Liverpool|NED|LW,ST
+Diogo Jota|Liverpool|POR|ST,LW
+André Onana|Man United|CMR|GK
+Raphaël Varane|Man United|FRA|CB
+Lisandro Martínez|Man United|ARG|CB
+Harry Maguire|Man United|ENG|CB
+Victor Lindelöf|Man United|SWE|CB
+Luke Shaw|Man United|ENG|LB
+Diogo Dalot|Man United|POR|RB
+Aaron Wan-Bissaka|Man United|ENG|RB
+Casemiro|Man United|BRA|CDM
+Sofyan Amrabat|Man United|MAR|CDM
+Mason Mount|Man United|ENG|CM,CAM
+Bruno Fernandes|Man United|POR|CAM
+Christian Eriksen|Man United|DEN|CM
+Marcus Rashford|Man United|ENG|LW,ST
+Alejandro Garnacho|Man United|ARG|LW
+Antony|Man United|BRA|RW
+Rasmus Højlund|Man United|DEN|ST
+Anthony Martial|Man United|FRA|ST
+Robert Sánchez|Chelsea|ESP|GK
+Reece James|Chelsea|ENG|RB
+Ben Chilwell|Chelsea|ENG|LB
+Marc Cucurella|Chelsea|ESP|LB
+Thiago Silva|Chelsea|BRA|CB
+Levi Colwill|Chelsea|ENG|CB,LB
+Axel Disasi|Chelsea|FRA|CB
+Benoît Badiashile|Chelsea|FRA|CB
+Enzo Fernández|Chelsea|ARG|CM
+Moisés Caicedo|Chelsea|ECU|CDM,CM
+Conor Gallagher|Chelsea|ENG|CM
+Roméo Lavia|Chelsea|BEL|CDM
+Cole Palmer|Chelsea|ENG|CAM,RW
+Raheem Sterling|Chelsea|ENG|RW,LW
+Mykhailo Mudryk|Chelsea|UKR|LW
+Noni Madueke|Chelsea|ENG|RW
+Nicolas Jackson|Chelsea|SEN|ST
+Christopher Nkunku|Chelsea|FRA|ST,CAM
+Guglielmo Vicario|Tottenham|ITA|GK
+Pedro Porro|Tottenham|ESP|RB
+Destiny Udogie|Tottenham|ITA|LB
+Cristian Romero|Tottenham|ARG|CB
+Micky van de Ven|Tottenham|NED|CB
+Eric Dier|Tottenham|ENG|CB
+Emerson Royal|Tottenham|BRA|RB
+Yves Bissouma|Tottenham|MLI|CDM
+Pape Matar Sarr|Tottenham|SEN|CM
+Rodrigo Bentancur|Tottenham|URU|CM
+Pierre-Emile Højbjerg|Tottenham|DEN|CDM,CM
+James Maddison|Tottenham|ENG|CAM
+Dejan Kulusevski|Tottenham|SWE|RW,CAM
+Son Heung-min|Tottenham|KOR|LW,ST
+Richarlison|Tottenham|BRA|ST
+Brennan Johnson|Tottenham|WAL|RW
+Manor Solomon|Tottenham|ISR|LW
+Nick Pope|Newcastle|ENG|GK
+Kieran Trippier|Newcastle|ENG|RB
+Sven Botman|Newcastle|NED|CB
+Fabian Schär|Newcastle|SUI|CB
+Dan Burn|Newcastle|ENG|CB,LB
+Jamaal Lascelles|Newcastle|ENG|CB
+Tino Livramento|Newcastle|ENG|RB,LB
+Bruno Guimarães|Newcastle|BRA|CM,CDM
+Sandro Tonali|Newcastle|ITA|CM
+Joelinton|Newcastle|BRA|CM,LW
+Sean Longstaff|Newcastle|ENG|CM
+Miguel Almirón|Newcastle|PAR|RW
+Anthony Gordon|Newcastle|ENG|LW
+Harvey Barnes|Newcastle|ENG|LW
+Jacob Murphy|Newcastle|ENG|RW
+Alexander Isak|Newcastle|SWE|ST
+Callum Wilson|Newcastle|ENG|ST
+Emiliano Martínez|Aston Villa|ARG|GK
+Matty Cash|Aston Villa|POL|RB
+Ezri Konsa|Aston Villa|ENG|CB
+Pau Torres|Aston Villa|ESP|CB
+Tyrone Mings|Aston Villa|ENG|CB
+Diego Carlos|Aston Villa|BRA|CB
+Lucas Digne|Aston Villa|FRA|LB
+Boubacar Kamara|Aston Villa|FRA|CDM
+Douglas Luiz|Aston Villa|BRA|CM,CDM
+Youri Tielemans|Aston Villa|BEL|CM
+John McGinn|Aston Villa|SCO|CM,LM
+Leon Bailey|Aston Villa|JAM|RW,RM
+Moussa Diaby|Aston Villa|FRA|RW
+Ollie Watkins|Aston Villa|ENG|ST
+Jacob Ramsey|Aston Villa|ENG|CAM,CM
+Nicolò Zaniolo|Aston Villa|ITA|RW,CAM
+Jhon Durán|Aston Villa|COL|ST
+Jason Steele|Brighton|ENG|GK
+Bart Verbruggen|Brighton|NED|GK
+Lewis Dunk|Brighton|ENG|CB
+Adam Webster|Brighton|ENG|CB
+Pervis Estupiñán|Brighton|ECU|LB
+Joël Veltman|Brighton|NED|RB
+Tariq Lamptey|Brighton|ENG|RB
+Pascal Groß|Brighton|GER|CM,CAM
+Billy Gilmour|Brighton|SCO|CM
+Carlos Baleba|Brighton|CMR|CDM
+Kaoru Mitoma|Brighton|JPN|LW,LM
+Solly March|Brighton|ENG|RM,RW
+Simon Adingra|Brighton|CIV|LW,RW
+Facundo Buonanotte|Brighton|ARG|CAM
+Evan Ferguson|Brighton|IRL|ST
+João Pedro|Brighton|BRA|ST,CAM
+Danny Welbeck|Brighton|ENG|ST
+Ansu Fati|Brighton|ESP|LW
+Alphonse Areola|West Ham|FRA|GK
+Łukasz Fabiański|West Ham|POL|GK
+Kurt Zouma|West Ham|FRA|CB
+Nayef Aguerd|West Ham|MAR|CB
+Thilo Kehrer|West Ham|GER|CB,RB
+Emerson Palmieri|West Ham|ITA|LB
+Vladimír Coufal|West Ham|CZE|RB
+James Ward-Prowse|West Ham|ENG|CM
+Edson Álvarez|West Ham|MEX|CDM
+Tomáš Souček|West Ham|CZE|CDM,CM
+Lucas Paquetá|West Ham|BRA|CAM,CM
+Jarrod Bowen|West Ham|ENG|RW
+Mohammed Kudus|West Ham|GHA|CAM,RW
+Michail Antonio|West Ham|JAM|ST
+Danny Ings|West Ham|ENG|ST
+José Sá|Wolves|POR|GK
+Max Kilman|Wolves|ENG|CB
+Toti Gomes|Wolves|POR|CB
+Nélson Semedo|Wolves|POR|RB
+Rayan Aït-Nouri|Wolves|ALG|LB
+Mario Lemina|Wolves|GAB|CDM
+João Gomes|Wolves|BRA|CM
+Pedro Neto|Wolves|POR|RW
+Matheus Cunha|Wolves|BRA|ST,CAM
+Hwang Hee-chan|Wolves|KOR|ST,LW
+Pablo Sarabia|Wolves|ESP|RW,CAM
+Bernd Leno|Fulham|GER|GK
+Kenny Tete|Fulham|NED|RB
+Antonee Robinson|Fulham|USA|LB
+Issa Diop|Fulham|FRA|CB
+Calvin Bassey|Fulham|NGA|CB,LB
+João Palhinha|Fulham|POR|CDM
+Andreas Pereira|Fulham|BRA|CAM,CM
+Alex Iwobi|Fulham|NGA|CM,LW
+Harrison Reed|Fulham|ENG|CM
+Willian|Fulham|BRA|LW
+Harry Wilson|Fulham|WAL|RW
+Raúl Jiménez|Fulham|MEX|ST
+Rodrigo Muniz|Fulham|BRA|ST
+Sam Johnstone|Crystal Palace|ENG|GK
+Marc Guéhi|Crystal Palace|ENG|CB
+Joachim Andersen|Crystal Palace|DEN|CB
+Tyrick Mitchell|Crystal Palace|ENG|LB
+Joel Ward|Crystal Palace|ENG|RB
+Cheick Doucouré|Crystal Palace|MLI|CDM
+Eberechi Eze|Crystal Palace|ENG|CAM,LW
+Michael Olise|Crystal Palace|FRA|RW
+Jordan Ayew|Crystal Palace|GHA|RW,ST
+Odsonne Édouard|Crystal Palace|FRA|ST
+Jean-Philippe Mateta|Crystal Palace|FRA|ST
+Mark Flekken|Brentford|NED|GK
+Ethan Pinnock|Brentford|JAM|CB
+Ben Mee|Brentford|ENG|CB
+Nathan Collins|Brentford|IRL|CB
+Rico Henry|Brentford|ENG|LB
+Mathias Jensen|Brentford|DEN|CM
+Christian Nørgaard|Brentford|DEN|CDM
+Bryan Mbeumo|Brentford|CMR|RW
+Yoane Wissa|Brentford|COD|ST,LW
+Ivan Toney|Brentford|ENG|ST
+Jordan Pickford|Everton|ENG|GK
+James Tarkowski|Everton|ENG|CB
+Jarrad Branthwaite|Everton|ENG|CB
+Vitaliy Mykolenko|Everton|UKR|LB
+Ashley Young|Everton|ENG|RB,LB
+Amadou Onana|Everton|BEL|CDM
+Idrissa Gueye|Everton|SEN|CDM
+Abdoulaye Doucouré|Everton|MLI|CM
+Dwight McNeil|Everton|ENG|LW,LM
+Jack Harrison|Everton|ENG|RW,LW
+Dominic Calvert-Lewin|Everton|ENG|ST
+Neto|Bournemouth|BRA|GK
+Illia Zabarnyi|Bournemouth|UKR|CB
+Marcos Senesi|Bournemouth|ARG|CB
+Milos Kerkez|Bournemouth|HUN|LB
+Adam Smith|Bournemouth|ENG|RB
+Lewis Cook|Bournemouth|ENG|CDM,CM
+Ryan Christie|Bournemouth|SCO|CM
+Justin Kluivert|Bournemouth|NED|LW
+Antoine Semenyo|Bournemouth|GHA|RW,ST
+Marcus Tavernier|Bournemouth|ENG|LM,CM
+Dominic Solanke|Bournemouth|ENG|ST
+Matt Turner|Nottm Forest|USA|GK
+Murillo|Nottm Forest|BRA|CB
+Moussa Niakhaté|Nottm Forest|SEN|CB
+Ola Aina|Nottm Forest|NGA|RB,LB
+Morgan Gibbs-White|Nottm Forest|ENG|CAM
+Danilo|Nottm Forest|BRA|CM
+Anthony Elanga|Nottm Forest|SWE|RW
+Callum Hudson-Odoi|Nottm Forest|ENG|LW
+Taiwo Awoniyi|Nottm Forest|NGA|ST
+Chris Wood|Nottm Forest|NZL|ST
+Thibaut Courtois|Real Madrid|BEL|GK
+Kepa Arrizabalaga|Real Madrid|ESP|GK
+Andriy Lunin|Real Madrid|UKR|GK
+Dani Carvajal|Real Madrid|ESP|RB
+Antonio Rüdiger|Real Madrid|GER|CB
+Éder Militão|Real Madrid|BRA|CB
+David Alaba|Real Madrid|AUT|CB,LB
+Nacho|Real Madrid|ESP|CB
+Ferland Mendy|Real Madrid|FRA|LB
+Fran García|Real Madrid|ESP|LB
+Aurélien Tchouaméni|Real Madrid|FRA|CDM
+Eduardo Camavinga|Real Madrid|FRA|CM,LB
+Federico Valverde|Real Madrid|URU|CM,RM
+Toni Kroos|Real Madrid|GER|CM
+Luka Modrić|Real Madrid|CRO|CM
+Jude Bellingham|Real Madrid|ENG|CAM,CM
+Vinícius Júnior|Real Madrid|BRA|LW
+Rodrygo|Real Madrid|BRA|RW,LW
+Joselu|Real Madrid|ESP|ST
+Brahim Díaz|Real Madrid|ESP|CAM
+Arda Güler|Real Madrid|TUR|CAM
+Marc-André ter Stegen|Barcelona|GER|GK
+Jules Koundé|Barcelona|FRA|RB,CB
+Ronald Araújo|Barcelona|URU|CB
+Andreas Christensen|Barcelona|DEN|CB,CDM
+Íñigo Martínez|Barcelona|ESP|CB
+Alejandro Balde|Barcelona|ESP|LB
+João Cancelo|Barcelona|POR|RB,LB
+Frenkie de Jong|Barcelona|NED|CM
+Pedri|Barcelona|ESP|CM
+Gavi|Barcelona|ESP|CM
+İlkay Gündoğan|Barcelona|GER|CM
+Fermín López|Barcelona|ESP|CAM
+Robert Lewandowski|Barcelona|POL|ST
+Raphinha|Barcelona|BRA|RW
+João Félix|Barcelona|POR|LW,ST
+Ferran Torres|Barcelona|ESP|LW
+Lamine Yamal|Barcelona|ESP|RW
+Jan Oblak|Atlético Madrid|SVN|GK
+José María Giménez|Atlético Madrid|URU|CB
+Axel Witsel|Atlético Madrid|BEL|CB,CDM
+Stefan Savić|Atlético Madrid|MNE|CB
+Mario Hermoso|Atlético Madrid|ESP|CB
+Nahuel Molina|Atlético Madrid|ARG|RB
+Reinildo|Atlético Madrid|MOZ|LB
+Samuel Lino|Atlético Madrid|BRA|LM,LW
+Koke|Atlético Madrid|ESP|CM
+Rodrigo De Paul|Atlético Madrid|ARG|CM
+Marcos Llorente|Atlético Madrid|ESP|RM,CM
+Pablo Barrios|Atlético Madrid|ESP|CM
+Antoine Griezmann|Atlético Madrid|FRA|ST,CAM
+Álvaro Morata|Atlético Madrid|ESP|ST
+Memphis Depay|Atlético Madrid|NED|ST
+Ángel Correa|Atlético Madrid|ARG|ST
+Álex Remiro|Real Sociedad|ESP|GK
+Robin Le Normand|Real Sociedad|FRA|CB
+Hamari Traoré|Real Sociedad|MLI|RB
+Martín Zubimendi|Real Sociedad|ESP|CDM
+Mikel Merino|Real Sociedad|ESP|CM
+Brais Méndez|Real Sociedad|ESP|CAM
+Takefusa Kubo|Real Sociedad|JPN|RW
+Mikel Oyarzabal|Real Sociedad|ESP|ST,LW
+Unai Simón|Athletic Club|ESP|GK
+Óscar de Marcos|Athletic Club|ESP|RB
+Dani Vivian|Athletic Club|ESP|CB
+Yeray Álvarez|Athletic Club|ESP|CB
+Oihan Sancet|Athletic Club|ESP|CAM
+Iñaki Williams|Athletic Club|GHA|RW,ST
+Nico Williams|Athletic Club|ESP|LW
+Álex Berenguer|Athletic Club|ESP|LW
+Paulo Gazzaniga|Girona|ARG|GK
+Daley Blind|Girona|NED|CB,LB
+Yan Couto|Girona|BRA|RB
+Aleix García|Girona|ESP|CM
+Savinho|Girona|BRA|RW
+Viktor Tsygankov|Girona|UKR|RW
+Artem Dovbyk|Girona|UKR|ST
+Rui Silva|Real Betis|POR|GK
+Héctor Bellerín|Real Betis|ESP|RB
+Germán Pezzella|Real Betis|ARG|CB
+Isco|Real Betis|ESP|CAM
+Nabil Fekir|Real Betis|FRA|CAM
+Willian José|Real Betis|BRA|ST
+Raúl Albiol|Villarreal|ESP|CB
+Dani Parejo|Villarreal|ESP|CM
+Gerard Moreno|Villarreal|ESP|ST
+Alexander Sørloth|Villarreal|NOR|ST
+Jesús Navas|Sevilla|ESP|RB
+Sergio Ramos|Sevilla|ESP|CB
+Loïc Badé|Sevilla|FRA|CB
+Marcos Acuña|Sevilla|ARG|LB
+Ivan Rakitić|Sevilla|CRO|CM
+Lucas Ocampos|Sevilla|ARG|RW
+Youssef En-Nesyri|Sevilla|MAR|ST
+Yann Sommer|Inter|SUI|GK
+Alessandro Bastoni|Inter|ITA|CB
+Francesco Acerbi|Inter|ITA|CB
+Benjamin Pavard|Inter|FRA|CB,RB
+Stefan de Vrij|Inter|NED|CB
+Matteo Darmian|Inter|ITA|RB,CB
+Federico Dimarco|Inter|ITA|LB,LM
+Denzel Dumfries|Inter|NED|RB,RM
+Nicolò Barella|Inter|ITA|CM
+Hakan Çalhanoğlu|Inter|TUR|CDM,CM
+Henrikh Mkhitaryan|Inter|ARM|CM
+Davide Frattesi|Inter|ITA|CM
+Lautaro Martínez|Inter|ARG|ST
+Marcus Thuram|Inter|FRA|ST
+Marko Arnautović|Inter|AUT|ST
+Mike Maignan|Milan|FRA|GK
+Theo Hernández|Milan|FRA|LB
+Fikayo Tomori|Milan|ENG|CB
+Malick Thiaw|Milan|GER|CB
+Simon Kjær|Milan|DEN|CB
+Davide Calabria|Milan|ITA|RB
+Ismaël Bennacer|Milan|ALG|CDM
+Tijjani Reijnders|Milan|NED|CM
+Ruben Loftus-Cheek|Milan|ENG|CM
+Yunus Musah|Milan|USA|CM
+Christian Pulisic|Milan|USA|RW
+Rafael Leão|Milan|POR|LW
+Samuel Chukwueze|Milan|NGA|RW
+Olivier Giroud|Milan|FRA|ST
+Noah Okafor|Milan|SUI|ST,LW
+Wojciech Szczęsny|Juventus|POL|GK
+Gleison Bremer|Juventus|BRA|CB
+Federico Gatti|Juventus|ITA|CB
+Danilo|Juventus|BRA|CB,RB
+Alex Sandro|Juventus|BRA|LB,CB
+Andrea Cambiaso|Juventus|ITA|RB,LB
+Manuel Locatelli|Juventus|ITA|CDM
+Adrien Rabiot|Juventus|FRA|CM
+Weston McKennie|Juventus|USA|CM
+Filip Kostić|Juventus|SRB|LM
+Timothy Weah|Juventus|USA|RM,RW
+Federico Chiesa|Juventus|ITA|LW,RW
+Kenan Yıldız|Juventus|TUR|LW
+Dušan Vlahović|Juventus|SRB|ST
+Arkadiusz Milik|Juventus|POL|ST
+Alex Meret|Napoli|ITA|GK
+Giovanni Di Lorenzo|Napoli|ITA|RB
+Amir Rrahmani|Napoli|KOS|CB
+Natan|Napoli|BRA|CB
+Juan Jesus|Napoli|BRA|CB
+Mathías Olivera|Napoli|URU|LB
+Mário Rui|Napoli|POR|LB
+Stanislav Lobotka|Napoli|SVK|CDM
+André-Frank Zambo Anguissa|Napoli|CMR|CM
+Piotr Zieliński|Napoli|POL|CM
+Jens Cajuste|Napoli|SWE|CM
+Khvicha Kvaratskhelia|Napoli|GEO|LW
+Matteo Politano|Napoli|ITA|RW
+Victor Osimhen|Napoli|NGA|ST
+Giacomo Raspadori|Napoli|ITA|ST
+Giovanni Simeone|Napoli|ARG|ST
+Rui Patrício|Roma|POR|GK
+Gianluca Mancini|Roma|ITA|CB
+Chris Smalling|Roma|ENG|CB
+Evan Ndicka|Roma|CIV|CB
+Rick Karsdorp|Roma|NED|RB
+Leonardo Spinazzola|Roma|ITA|LB,LM
+Leandro Paredes|Roma|ARG|CDM
+Bryan Cristante|Roma|ITA|CDM,CM
+Edoardo Bove|Roma|ITA|CM
+Renato Sanches|Roma|POR|CM
+Lorenzo Pellegrini|Roma|ITA|CAM,CM
+Paulo Dybala|Roma|ARG|CAM,ST
+Stephan El Shaarawy|Roma|ITA|LW
+Romelu Lukaku|Roma|BEL|ST
+Ivan Provedel|Lazio|ITA|GK
+Alessio Romagnoli|Lazio|ITA|CB
+Nicolò Casale|Lazio|ITA|CB
+Manuel Lazzari|Lazio|ITA|RB
+Adam Marušić|Lazio|MNE|RB,LB
+Luis Alberto|Lazio|ESP|CAM,CM
+Mattéo Guendouzi|Lazio|FRA|CM
+Nicolò Rovella|Lazio|ITA|CDM
+Daichi Kamada|Lazio|JPN|CAM
+Felipe Anderson|Lazio|BRA|RW
+Mattia Zaccagni|Lazio|ITA|LW
+Ciro Immobile|Lazio|ITA|ST
+Taty Castellanos|Lazio|ARG|ST
+Juan Musso|Atalanta|ARG|GK
+Marco Carnesecchi|Atalanta|ITA|GK
+Giorgio Scalvini|Atalanta|ITA|CB
+Berat Djimsiti|Atalanta|ALB|CB
+Sead Kolašinac|Atalanta|BIH|CB,LB
+Isak Hien|Atalanta|SWE|CB
+Davide Zappacosta|Atalanta|ITA|RM,RB
+Matteo Ruggeri|Atalanta|ITA|LM,LB
+Teun Koopmeiners|Atalanta|NED|CM,CAM
+Marten de Roon|Atalanta|NED|CDM
+Éderson|Atalanta|BRA|CM
+Ademola Lookman|Atalanta|NGA|LW
+Charles De Ketelaere|Atalanta|BEL|CAM,ST
+Gianluca Scamacca|Atalanta|ITA|ST
+Pietro Terracciano|Fiorentina|ITA|GK
+Nikola Milenković|Fiorentina|SRB|CB
+Lucas Martínez Quarta|Fiorentina|ARG|CB
+Dodô|Fiorentina|BRA|RB
+Michael Kayode|Fiorentina|ITA|RB
+Cristiano Biraghi|Fiorentina|ITA|LB
+Arthur Melo|Fiorentina|BRA|CM
+Giacomo Bonaventura|Fiorentina|ITA|CM
+Rolando Mandragora|Fiorentina|ITA|CM
+Nicolás González|Fiorentina|ARG|LW,RW
+M'Bala Nzola|Fiorentina|ANG|ST
+Lucas Beltrán|Fiorentina|ARG|ST
+Łukasz Skorupski|Bologna|POL|GK
+Riccardo Calafiori|Bologna|ITA|CB,LB
+Sam Beukema|Bologna|NED|CB
+Stefan Posch|Bologna|AUT|RB
+Remo Freuler|Bologna|SUI|CM
+Lewis Ferguson|Bologna|SCO|CM
+Riccardo Orsolini|Bologna|ITA|RW
+Alexis Saelemaekers|Bologna|BEL|RW
+Dan Ndoye|Bologna|SUI|LW
+Joshua Zirkzee|Bologna|NED|ST
+Manuel Neuer|Bayern|GER|GK
+Sven Ulreich|Bayern|GER|GK
+Kim Min-jae|Bayern|KOR|CB
+Dayot Upamecano|Bayern|FRA|CB
+Matthijs de Ligt|Bayern|NED|CB
+Alphonso Davies|Bayern|CAN|LB
+Noussair Mazraoui|Bayern|MAR|RB
+Raphaël Guerreiro|Bayern|POR|LB,CM
+Joshua Kimmich|Bayern|GER|CDM,RB
+Leon Goretzka|Bayern|GER|CM
+Konrad Laimer|Bayern|AUT|CM
+Jamal Musiala|Bayern|GER|CAM
+Thomas Müller|Bayern|GER|CAM,ST
+Leroy Sané|Bayern|GER|RW
+Kingsley Coman|Bayern|FRA|LW
+Serge Gnabry|Bayern|GER|RW,LW
+Harry Kane|Bayern|ENG|ST
+Mathys Tel|Bayern|FRA|ST
+Eric Maxim Choupo-Moting|Bayern|CMR|ST
+Gregor Kobel|Dortmund|SUI|GK
+Mats Hummels|Dortmund|GER|CB
+Nico Schlotterbeck|Dortmund|GER|CB
+Niklas Süle|Dortmund|GER|CB
+Julian Ryerson|Dortmund|NOR|RB
+Marius Wolf|Dortmund|GER|RB
+Ramy Bensebaini|Dortmund|ALG|LB
+Emre Can|Dortmund|GER|CDM
+Marcel Sabitzer|Dortmund|AUT|CM
+Salih Özcan|Dortmund|TUR|CM
+Julian Brandt|Dortmund|GER|CAM
+Marco Reus|Dortmund|GER|CAM
+Karim Adeyemi|Dortmund|GER|LW
+Jamie Bynoe-Gittens|Dortmund|ENG|LW
+Donyell Malen|Dortmund|NED|RW
+Niclas Füllkrug|Dortmund|GER|ST
+Sébastien Haller|Dortmund|CIV|ST
+Péter Gulácsi|RB Leipzig|HUN|GK
+Willi Orbán|RB Leipzig|HUN|CB
+Castello Lukeba|RB Leipzig|FRA|CB
+Mohamed Simakan|RB Leipzig|FRA|CB
+David Raum|RB Leipzig|GER|LB
+Benjamin Henrichs|RB Leipzig|GER|RB
+Xaver Schlager|RB Leipzig|AUT|CM
+Amadou Haidara|RB Leipzig|MLI|CM
+Kevin Kampl|RB Leipzig|SVN|CM
+Xavi Simons|RB Leipzig|NED|CAM
+Dani Olmo|RB Leipzig|ESP|CAM
+Christoph Baumgartner|RB Leipzig|AUT|CAM
+Loïs Openda|RB Leipzig|BEL|ST
+Benjamin Šeško|RB Leipzig|SVN|ST
+Yussuf Poulsen|RB Leipzig|DEN|ST
+Lukáš Hrádecký|Leverkusen|FIN|GK
+Jonathan Tah|Leverkusen|GER|CB
+Edmond Tapsoba|Leverkusen|BFA|CB
+Piero Hincapié|Leverkusen|ECU|CB
+Odilon Kossounou|Leverkusen|CIV|CB
+Josip Stanišić|Leverkusen|CRO|RB
+Jeremie Frimpong|Leverkusen|NED|RM,RB
+Álex Grimaldo|Leverkusen|ESP|LM,LB
+Granit Xhaka|Leverkusen|SUI|CM
+Exequiel Palacios|Leverkusen|ARG|CM
+Robert Andrich|Leverkusen|GER|CDM
+Florian Wirtz|Leverkusen|GER|CAM
+Jonas Hofmann|Leverkusen|GER|CAM,RM
+Amine Adli|Leverkusen|FRA|CAM
+Victor Boniface|Leverkusen|NGA|ST
+Patrik Schick|Leverkusen|CZE|ST
+Alexander Nübel|Stuttgart|GER|GK
+Waldemar Anton|Stuttgart|GER|CB
+Maximilian Mittelstädt|Stuttgart|GER|LB
+Atakan Karazor|Stuttgart|GER|CDM
+Angelo Stiller|Stuttgart|GER|CM
+Enzo Millot|Stuttgart|FRA|CAM
+Chris Führich|Stuttgart|GER|LW
+Deniz Undav|Stuttgart|GER|ST
+Serhou Guirassy|Stuttgart|GUI|ST
+Kevin Trapp|Frankfurt|GER|GK
+Tuta|Frankfurt|BRA|CB
+Robin Koch|Frankfurt|GER|CB
+Hugo Larsson|Frankfurt|SWE|CM
+Mario Götze|Frankfurt|GER|CAM
+Omar Marmoush|Frankfurt|EGY|ST
+Gianluigi Donnarumma|PSG|ITA|GK
+Achraf Hakimi|PSG|MAR|RB
+Marquinhos|PSG|BRA|CB
+Milan Škriniar|PSG|SVK|CB
+Lucas Hernández|PSG|FRA|CB,LB
+Nuno Mendes|PSG|POR|LB
+Danilo Pereira|PSG|POR|CDM,CB
+Manuel Ugarte|PSG|URU|CDM
+Vitinha|PSG|POR|CM
+Warren Zaïre-Emery|PSG|FRA|CM
+Fabián Ruiz|PSG|ESP|CM
+Lee Kang-in|PSG|KOR|CAM,RW
+Ousmane Dembélé|PSG|FRA|RW
+Marco Asensio|PSG|ESP|RW
+Bradley Barcola|PSG|FRA|LW
+Kylian Mbappé|PSG|FRA|ST,LW
+Randal Kolo Muani|PSG|FRA|ST
+Gonçalo Ramos|PSG|POR|ST
+Pau López|Marseille|ESP|GK
+Jonathan Clauss|Marseille|FRA|RB
+Chancel Mbemba|Marseille|COD|CB
+Leonardo Balerdi|Marseille|ARG|CB
+Geoffrey Kondogbia|Marseille|CAF|CDM
+Valentin Rongier|Marseille|FRA|CM
+Jordan Veretout|Marseille|FRA|CM
+Amine Harit|Marseille|MAR|CAM
+Iliman Ndiaye|Marseille|SEN|LW
+Ismaïla Sarr|Marseille|SEN|RW
+Pierre-Emerick Aubameyang|Marseille|GAB|ST
+Philipp Köhn|Monaco|SUI|GK
+Wilfried Singo|Monaco|CIV|RB
+Mohammed Salisu|Monaco|GHA|CB
+Guillermo Maripán|Monaco|CHI|CB
+Caio Henrique|Monaco|BRA|LB
+Youssouf Fofana|Monaco|FRA|CDM,CM
+Denis Zakaria|Monaco|SUI|CM
+Lamine Camara|Monaco|SEN|CM
+Aleksandr Golovin|Monaco|RUS|CAM
+Takumi Minamino|Monaco|JPN|CAM
+Maghnes Akliouche|Monaco|FRA|RW
+Wissam Ben Yedder|Monaco|FRA|ST
+Breel Embolo|Monaco|SUI|ST
+Folarin Balogun|Monaco|USA|ST
+Brice Samba|Lens|FRA|GK
+Kevin Danso|Lens|AUT|CB
+Jonathan Gradit|Lens|FRA|CB
+Przemysław Frankowski|Lens|POL|RM
+Adrien Thomasson|Lens|FRA|CAM
+Florian Sotoca|Lens|FRA|ST
+Elye Wahi|Lens|FRA|ST
+Lucas Chevalier|Lille|FRA|GK
+Bafodé Diakité|Lille|FRA|CB
+Alexsandro|Lille|BRA|CB
+Gabriel Gudmundsson|Lille|SWE|LB
+Benjamin André|Lille|FRA|CDM
+Angel Gomes|Lille|ENG|CM
+Rémy Cabella|Lille|FRA|CAM
+Edon Zhegrova|Lille|KOS|RW
+Jonathan David|Lille|CAN|ST
+Anthony Lopes|Lyon|POR|GK
+Dejan Lovren|Lyon|CRO|CB
+Nicolás Tagliafico|Lyon|ARG|LB
+Corentin Tolisso|Lyon|FRA|CM
+Rayan Cherki|Lyon|FRA|CAM
+Ernest Nuamah|Lyon|GHA|RW
+Alexandre Lacazette|Lyon|FRA|ST
+David Ospina|Al Nassr|COL|GK
+Aymeric Laporte|Al Nassr|ESP|CB
+Alex Telles|Al Nassr|BRA|LB
+Marcelo Brozović|Al Nassr|CRO|CDM
+Seko Fofana|Al Nassr|CIV|CM
+Otávio|Al Nassr|POR|CAM
+Talisca|Al Nassr|BRA|CAM
+Sadio Mané|Al Nassr|SEN|LW
+Cristiano Ronaldo|Al Nassr|POR|ST
+Yassine Bounou|Al Hilal|MAR|GK
+Kalidou Koulibaly|Al Hilal|SEN|CB
+Ali Al-Bulaihi|Al Hilal|KSA|CB
+Rúben Neves|Al Hilal|POR|CM,CDM
+Sergej Milinković-Savić|Al Hilal|SRB|CM
+Mohamed Kanno|Al Hilal|KSA|CM
+Malcom|Al Hilal|BRA|RW
+Salem Al-Dawsari|Al Hilal|KSA|LW
+Neymar Jr|Al Hilal|BRA|LW
+Aleksandar Mitrović|Al Hilal|SRB|ST
+Fabinho|Al Ittihad|BRA|CDM
+N'Golo Kanté|Al Ittihad|FRA|CM
+Igor Coronado|Al Ittihad|BRA|CAM
+Jota|Al Ittihad|POR|LW
+Romarinho|Al Ittihad|BRA|LW
+Karim Benzema|Al Ittihad|FRA|ST
+Abderrazak Hamdallah|Al Ittihad|MAR|ST
+Édouard Mendy|Al Ahli|SEN|GK
+Merih Demiral|Al Ahli|TUR|CB
+Roger Ibañez|Al Ahli|BRA|CB
+Franck Kessié|Al Ahli|CIV|CM
+Riyad Mahrez|Al Ahli|ALG|RW
+Allan Saint-Maximin|Al Ahli|FRA|LW
+Roberto Firmino|Al Ahli|BRA|ST
+Jack Hendry|Al Ettifaq|SCO|CB
+Jordan Henderson|Al Ettifaq|ENG|CM
+Georginio Wijnaldum|Al Ettifaq|NED|CM
+Moussa Dembélé|Al Ettifaq|FRA|ST
+Anatoliy Trubin|Benfica|UKR|GK
+Nicolás Otamendi|Benfica|ARG|CB
+António Silva|Benfica|POR|CB
+Alexander Bah|Benfica|DEN|RB
+Fredrik Aursnes|Benfica|NOR|CM,LB
+João Neves|Benfica|POR|CM
+Orkun Kökçü|Benfica|TUR|CM
+Rafa Silva|Benfica|POR|CAM
+Ángel Di María|Benfica|ARG|RW
+David Neres|Benfica|BRA|RW
+Petar Musa|Benfica|CRO|ST
+Arthur Cabral|Benfica|BRA|ST
+Diogo Costa|Porto|POR|GK
+Pepe|Porto|POR|CB
+Otávio Ataíde|Porto|BRA|CB
+João Mário|Porto|POR|RB
+Wendell|Porto|BRA|LB
+Alan Varela|Porto|ARG|CDM
+Stephen Eustáquio|Porto|CAN|CM
+Pepê|Porto|BRA|RW
+Francisco Conceição|Porto|POR|RW
+Galeno|Porto|BRA|LW
+Mehdi Taremi|Porto|IRN|ST
+Evanilson|Porto|BRA|ST
+Antonio Adán|Sporting CP|ESP|GK
+Gonçalo Inácio|Sporting CP|POR|CB
+Ousmane Diomande|Sporting CP|CIV|CB
+Sebastián Coates|Sporting CP|URU|CB
+Nuno Santos|Sporting CP|POR|LM
+Geny Catamo|Sporting CP|MOZ|RM
+Morten Hjulmand|Sporting CP|DEN|CDM
+Hidemasa Morita|Sporting CP|JPN|CM
+Pedro Gonçalves|Sporting CP|POR|CAM
+Francisco Trincão|Sporting CP|POR|RW
+Marcus Edwards|Sporting CP|ENG|RW
+Viktor Gyökeres|Sporting CP|SWE|ST
+Paulinho|Sporting CP|POR|ST
+Drake Callender|Inter Miami|USA|GK
+Jordi Alba|Inter Miami|ESP|LB
+Sergio Busquets|Inter Miami|ESP|CDM
+Robert Taylor|Inter Miami|FIN|LW
+Lionel Messi|Inter Miami|ARG|RW,CAM,ST
+`;
+const CLUB_LEAGUE = {};
+for (const [lg, clubs] of Object.entries(LEAGUES)) for (const c of clubs) CLUB_LEAGUE[c] = lg;
+const PLAYERS = RAW.trim().split('\n').map((l, id) => { const [name, club, nat, pos] = l.split('|'); return { id, name, club, nat, league: CLUB_LEAGUE[club], pos: pos.split(',') }; });
+if (typeof module !== 'undefined' && typeof window === 'undefined') module.exports = { PLAYERS, NATIONS, LEAGUES, CLUB_LEAGUE };
+
+// Full Chem — chemistry engines and daily puzzle generator
+const FORMATIONS = {
+  '4-3-3': {
+    slots: [['GK',50,90],['LB',14,70],['CB',37,74],['CB',63,74],['RB',86,70],['CM',27,48],['CDM',50,54],['CM',73,48],['LW',16,22],['ST',50,14],['RW',84,22]],
+    links: [[0,2],[0,3],[1,2],[1,5],[1,8],[2,3],[2,6],[3,6],[3,4],[4,7],[4,10],[5,6],[6,7],[5,8],[7,10],[6,9],[8,9],[9,10]],
+  },
+  '4-2-3-1': {
+    slots: [['GK',50,90],['LB',14,70],['CB',37,74],['CB',63,74],['RB',86,70],['CDM',36,54],['CDM',64,54],['LW',16,30],['CAM',50,34],['RW',84,30],['ST',50,12]],
+    links: [[0,2],[0,3],[1,2],[1,5],[1,7],[2,3],[2,5],[3,6],[3,4],[4,6],[4,9],[5,6],[5,7],[5,8],[6,8],[6,9],[7,8],[8,9],[7,10],[8,10],[9,10]],
+  },
+  '4-4-2 narrow': {
+    slots: [['GK',50,90],['LB',14,70],['CB',37,74],['CB',63,74],['RB',86,70],['CDM',50,58],['CM',24,46],['CM',76,46],['CAM',50,34],['ST',36,13],['ST',64,13]],
+    links: [[0,2],[0,3],[1,2],[1,6],[2,3],[2,5],[3,5],[3,4],[4,7],[5,6],[5,7],[6,8],[7,8],[6,9],[7,10],[8,9],[8,10],[9,10]],
+  },
+};
+const RELATED = { CM: ['CDM'], CDM: ['CM'], RW: ['RM'], RM: ['RW'], LW: ['LM'], LM: ['LW'] };
+
+// ---------- modern (FIFA 23 onward) ----------
+const TH = { club: [2, 4, 7], nat: [2, 5, 8], league: [3, 5, 8] };
+const pts = (n, t) => n >= t[2] ? 3 : n >= t[1] ? 2 : n >= t[0] ? 1 : 0;
+function modernChem(f, xi, mgr) {
+  const slots = FORMATIONS[f].slots, cnt = { club: {}, nat: {}, league: {} };
+  const on = xi.map((p, i) => !!p && p.pos.includes(slots[i][0]));
+  xi.forEach((p, i) => { if (!on[i]) return; cnt.club[p.club] = (cnt.club[p.club] || 0) + 1; cnt.nat[p.nat] = (cnt.nat[p.nat] || 0) + 1; cnt.league[p.league] = (cnt.league[p.league] || 0) + 1; });
+  if (mgr) { cnt.league[mgr.league] = (cnt.league[mgr.league] || 0) + 1; cnt.nat[mgr.nat] = (cnt.nat[mgr.nat] || 0) + 1; }
+  const per = xi.map((p, i) => {
+    if (!p) return null;
+    if (!on[i]) return { chem: 0, out: true, club: 0, nat: 0, league: 0 };
+    const c = pts(cnt.club[p.club], TH.club), n = pts(cnt.nat[p.nat], TH.nat), l = pts(cnt.league[p.league], TH.league);
+    return { chem: Math.min(3, c + n + l), club: c, nat: n, league: l };
+  });
+  const total = per.reduce((a, r) => a + (r ? r.chem : 0), 0);
+  return { per, total, full: per.every(r => r && r.chem === 3), cnt };
+}
+
+// ---------- classic (FIFA 21-22) ----------
+const linkVal = (a, b) => (a.club === b.club ? 2 : a.league === b.league ? 1 : 0) + (a.nat === b.nat ? 1 : 0);
+function classicChem(f, xi, mgr, loyal) {
+  const F = FORMATIONS[f];
+  const links = F.links.map(([a, b]) => ({ a, b, v: xi[a] && xi[b] ? linkVal(xi[a], xi[b]) : null }));
+  const per = xi.map((p, i) => {
+    if (!p) return null;
+    const slot = F.slots[i][0];
+    const fit = p.pos[0] === slot ? 'natural' : (RELATED[p.pos[0]] || []).includes(slot) ? 'related' : 'off';
+    const mine = links.filter(l => (l.a === i || l.b === i) && l.v != null);
+    const L = mine.length ? mine.reduce((s, l) => s + l.v, 0) / mine.length : 0;
+    const mb = mgr && (mgr.nat === p.nat || mgr.league === p.league) ? 1 : 0;
+    const lb = loyal && loyal.includes(p.id) ? 1 : 0;
+    const bonus = mb + lb;
+    // Thresholds for 10 chemistry (fifauteam, FIFA 19-21 guides):
+    // natural + no bonus: L >= 1.6; natural + a bonus: L >= 1.0;
+    // related + one bonus: L >= 1.6; related + both bonuses: L >= 1.0; otherwise below 10.
+    let need = null;
+    if (fit === 'natural') need = bonus ? 1.0 : 1.6;
+    else if (fit === 'related') need = bonus >= 2 ? 1.0 : bonus === 1 ? 1.6 : null;
+    const ten = need != null && L >= need - 1e-9;
+    return { ten, L, need, fit, mb, lb };
+  });
+  return { per, links, tens: per.filter(r => r && r.ten).length, full: per.every(r => r && r.ten) };
+}
+
+// ---------- rng ----------
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+// ---------- generator ----------
+function byPos(P, slot, mode) { return P.filter(p => mode === 'modern' ? p.pos.includes(slot) : p.pos[0] === slot); }
+function score(mode, f, xi, mgr, loyal) {
+  if (mode === 'modern') { const r = modernChem(f, xi, mgr); return r.total; }
+  const r = classicChem(f, xi, mgr, loyal);
+  return r.per.reduce((s, x) => s + (x.ten ? 10 : Math.min(9, 9 * x.L / (x.need || 1.6))), 0);
+}
+function okDiversity(mode, xi, mgr) {
+  const lg = {}, cl = {};
+  xi.forEach(p => { lg[p.league] = (lg[p.league] || 0) + 1; cl[p.club] = (cl[p.club] || 0) + 1; });
+  if (mode === 'modern' && mgr) lg[mgr.league] = (lg[mgr.league] || 0) + 1;
+  const maxL = Math.max(...Object.values(lg)), maxC = Math.max(...Object.values(cl));
+  return Object.keys(lg).length >= 2 && maxL <= 7 && maxC <= 4;
+}
+function buildXI(P, mode, f, rnd) {
+  const slots = FORMATIONS[f].slots, pick = a => a[Math.floor(rnd() * a.length)];
+  const pools = slots.map(s => byPos(P, s[0], mode));
+  const leagues = [...new Set(P.map(p => p.league))].filter(l => P.filter(p => p.league === l).length > 60);
+  const focus = [pick(leagues), pick(leagues)];
+  let xi = pools.map(pool => { const pref = pool.filter(p => focus.includes(p.league)); return pick(pref.length ? pref : pool); });
+  const seed = pick(xi);
+  let mgr = { nat: seed.nat, league: seed.league };
+  const loyal = [];
+  const fullMax = mode === 'modern' ? 33 : 110;
+  let cur = okDiversity(mode, xi, mgr) ? score(mode, f, xi, mgr, loyal) : -1;
+  for (let it = 0; it < 2500 && cur < fullMax; it++) {
+    const i = Math.floor(rnd() * 11), cand = [];
+    // neighbours that share something with a random teammate are the useful moves
+    const mate = xi[Math.floor(rnd() * 11)];
+    const pool = pools[i].filter(p => !xi.includes(p));
+    const near = pool.filter(p => p.club === mate.club || p.nat === mate.nat || p.league === mate.league);
+    for (let k = 0; k < 6; k++) cand.push(pick(near.length && rnd() < .85 ? near : pool));
+    for (const c of cand) {
+      const t = xi.slice(); t[i] = c;
+      if (!okDiversity(mode, t, mgr)) continue;
+      const s = score(mode, f, t, mgr, loyal);
+      if (s >= cur) { xi = t; cur = s; }
+    }
+    if (it % 50 === 49) {
+      const p = pick(xi), m2 = rnd() < .5 ? { nat: p.nat, league: mgr.league } : { nat: mgr.nat, league: p.league };
+      if (okDiversity(mode, xi, m2)) { const s = score(mode, f, xi, m2, loyal); if (s >= cur) { mgr = m2; cur = s; } }
+    }
+  }
+  return { xi, mgr, ok: cur >= fullMax };
+}
+function isFull(mode, f, xi, mgr, loyal) { return mode === 'modern' ? modernChem(f, xi, mgr).full : classicChem(f, xi, mgr, loyal).full; }
+function makePuzzle(P, dateStr, idx, mode, holes) {
+  const rnd = mulberry(hashStr(`fullchem-${dateStr}-${idx}`));
+  const fnames = Object.keys(FORMATIONS);
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const f = fnames[Math.floor(rnd() * fnames.length)];
+    const b = buildXI(P, mode, f, rnd);
+    if (!b.ok) continue;
+    const { xi, mgr } = b;
+    let loyal = [];
+    if (mode === 'classic') {
+      // loyalty only for players with no manager bonus, and only where it keeps the side on full chem
+      const cands = xi.filter(p => p.nat !== mgr.nat && p.league !== mgr.league).map(p => p.id);
+      loyal = cands.filter(() => rnd() < .5);
+      if (!isFull(mode, f, xi, mgr, loyal)) loyal = [];
+    }
+    const pools = FORMATIONS[f].slots.map(s => byPos(P, s[0], mode));
+    const order = [...Array(11).keys()].sort(() => rnd() - .5);
+    let best = null;
+    if (holes === 1) {
+      for (const s of order) {
+        const t = xi.slice(); t[s] = null;
+        const ok = pools[s].filter(c => !t.includes(c) && (t[s] = c, isFull(mode, f, t, mgr, loyal)));
+        t[s] = null;
+        const n = ok.length;
+        if (n >= 1 && n <= 25 && !(mode === 'classic' && loyal.includes(xi[s].id))) { best = { holes: [s], count: n }; if (n <= 12) break; }
+      }
+    } else {
+      for (let k = 0; k < 14 && !best; k++) {
+        const a = order[k % 11], bb = order[(k * 3 + 5) % 11];
+        if (a === bb || (mode === 'classic' && (loyal.includes(xi[a].id) || loyal.includes(xi[bb].id)))) continue;
+        const t = xi.slice(); t[a] = null; t[bb] = null;
+        let n = 0;
+        for (const c1 of pools[a]) { if (t.includes(c1)) continue; t[a] = c1; for (const c2 of pools[bb]) { if (c2 === c1 || t.includes(c2)) continue; t[bb] = c2; if (isFull(mode, f, t, mgr, loyal)) n++; } t[bb] = null; }
+        t[a] = null;
+        if (n >= 1 && n <= 80) best = { holes: [a, bb], count: n };
+      }
+    }
+    if (!best) continue;
+    return { mode, f, ids: xi.map(p => p.id), mgr, loyal, holes: best.holes, count: best.count };
+  }
+  return null;
+}
+const DAILY = [['modern', 1], ['classic', 1], ['modern', 2], ['classic', 2]];
+function dailyPuzzles(P, dateStr) { return DAILY.map(([m, h], i) => makePuzzle(P, dateStr, i, m, h)); }
+
+if (typeof module !== 'undefined' && typeof window === 'undefined') module.exports = { FORMATIONS, modernChem, classicChem, linkVal, makePuzzle, dailyPuzzles, isFull };
+
+// Club kits for theming and silhouettes: name -> [main colour, second colour, pattern]
+// Patterns: solid, stripes, hoops, sleeves, halves, sash, band (chest band), centre (centre stripe), diag (diagonal halves)
+const KIT = {
+  // Premier League
+  'Arsenal': ['#EF0107', '#FFFFFF', 'sleeves'], 'Manchester City': ['#6CABDD', '#1C2C5B', 'solid'], 'Liverpool': ['#C8102E', '#FFFFFF', 'solid'],
+  'Brighton & Hove Albion': ['#0057B8', '#FFFFFF', 'stripes'], 'Leeds United': ['#FFFFFF', '#1D428A', 'solid'], 'Brentford': ['#E30613', '#FFFFFF', 'stripes'],
+  'Chelsea': ['#034694', '#FFFFFF', 'solid'], 'Bournemouth': ['#DA291C', '#111111', 'stripes'], 'Hull City': ['#F5A12D', '#111111', 'stripes'],
+  'Tottenham Hotspur': ['#FFFFFF', '#132257', 'solid'], 'Aston Villa': ['#670E36', '#95BFE5', 'sleeves'], 'Newcastle United': ['#241F20', '#FFFFFF', 'stripes'],
+  'Everton': ['#003399', '#FFFFFF', 'solid'], 'Coventry City': ['#6CC5E9', '#FFFFFF', 'solid'], 'Nottingham Forest': ['#DD0000', '#FFFFFF', 'solid'],
+  'Fulham': ['#FFFFFF', '#111111', 'solid'], 'Ipswich Town': ['#0044A9', '#FFFFFF', 'solid'], 'Sunderland': ['#EB172B', '#FFFFFF', 'stripes'],
+  'Manchester United': ['#DA291C', '#FBE122', 'solid'], 'Crystal Palace': ['#1B458F', '#C4122E', 'stripes'],
+  // LaLiga
+  'Barcelona': ['#A50044', '#004D98', 'stripes'], 'Real Madrid': ['#FFFFFF', '#FEBE10', 'solid'], 'Atlético Madrid': ['#CB3524', '#FFFFFF', 'stripes'],
+  'Real Betis': ['#00954C', '#FFFFFF', 'stripes'], 'Sevilla': ['#FFFFFF', '#D81E05', 'solid'], 'Athletic Club': ['#EE2523', '#FFFFFF', 'stripes'],
+  'Real Sociedad': ['#0067B1', '#FFFFFF', 'stripes'], 'Villarreal': ['#FFE667', '#005187', 'solid'], 'Alavés': ['#0761AF', '#FFFFFF', 'stripes'],
+  'Racing Santander': ['#FFFFFF', '#00843D', 'solid'], 'Osasuna': ['#D91A21', '#0A346F', 'solid'], 'Deportivo La Coruña': ['#1B4F9C', '#FFFFFF', 'stripes'],
+  'Rayo Vallecano': ['#FFFFFF', '#E53027', 'sash'], 'Espanyol': ['#007FC8', '#FFFFFF', 'stripes'], 'Valencia': ['#FFFFFF', '#111111', 'solid'],
+  'Celta Vigo': ['#8AC3EE', '#E5254E', 'solid'], 'Getafe': ['#005999', '#FFFFFF', 'solid'], 'Levante': ['#004D98', '#B4053F', 'stripes'],
+  'Elche': ['#FFFFFF', '#05642C', 'band'], 'Málaga': ['#00A3E0', '#FFFFFF', 'stripes'],
+  // Serie A
+  'Lazio': ['#87D8F7', '#FFFFFF', 'solid'], 'Roma': ['#8E1F2F', '#F0BC42', 'solid'], 'Inter': ['#0068A8', '#111111', 'stripes'], 'AC Milan': ['#FB090B', '#111111', 'stripes'],
+  'Como': ['#003DA5', '#FFFFFF', 'solid'], 'Frosinone': ['#FFD200', '#0060AF', 'solid'], 'Juventus': ['#111111', '#FFFFFF', 'stripes'], 'Bologna': ['#A21C26', '#1A2F48', 'stripes'],
+  'Napoli': ['#12A0D7', '#FFFFFF', 'solid'], 'Atalanta': ['#1E71B8', '#111111', 'stripes'], 'Genoa': ['#A21E2B', '#0B2B5C', 'halves'], 'Cagliari': ['#A4161A', '#00205B', 'halves'],
+  'Torino': ['#8A1E03', '#FFFFFF', 'solid'], 'Monza': ['#E4002B', '#FFFFFF', 'band'], 'Lecce': ['#FFD700', '#D3001E', 'stripes'], 'Fiorentina': ['#482E92', '#FFFFFF', 'solid'],
+  'Venezia': ['#111111', '#F26522', 'solid'], 'Sassuolo': ['#00A752', '#111111', 'stripes'], 'Udinese': ['#111111', '#FFFFFF', 'stripes'], 'Parma': ['#FFFFFF', '#1E2E66', 'solid'],
+  // Bundesliga
+  'Borussia Dortmund': ['#FDE100', '#111111', 'solid'], 'Bayern Munich': ['#DC052D', '#FFFFFF', 'solid'], 'Bayer Leverkusen': ['#E32221', '#111111', 'solid'],
+  'SC Freiburg': ['#D7111B', '#111111', 'solid'], 'RB Leipzig': ['#FFFFFF', '#DD0741', 'solid'], 'Werder Bremen': ['#1D9053', '#FFFFFF', 'solid'],
+  'Eintracht Frankfurt': ['#E1000F', '#111111', 'stripes'], 'FC Augsburg': ['#FFFFFF', '#BA3733', 'solid'], 'Mainz 05': ['#C3141E', '#FFFFFF', 'solid'],
+  'SV Elversberg': ['#111111', '#FFFFFF', 'solid'], 'Hamburger SV': ['#FFFFFF', '#0A3F86', 'solid'], 'VfB Stuttgart': ['#FFFFFF', '#E32219', 'band'],
+  '1. FC Köln': ['#FFFFFF', '#ED1C24', 'solid'], 'SC Paderborn': ['#005CA9', '#111111', 'solid'], 'TSG Hoffenheim': ['#1961B5', '#FFFFFF', 'solid'],
+  'Schalke 04': ['#004D9D', '#FFFFFF', 'solid'], 'Union Berlin': ['#EB1923', '#FFFFFF', 'solid'], 'Borussia Mönchengladbach': ['#FFFFFF', '#00A859', 'solid'],
+  // Ligue 1
+  'Paris Saint-Germain': ['#004170', '#DA291C', 'centre'], 'Marseille': ['#FFFFFF', '#2FAEE0', 'solid'], 'Paris FC': ['#1C2F5B', '#FFFFFF', 'solid'],
+  'Lyon': ['#FFFFFF', '#DA0812', 'solid'], 'Monaco': ['#E7192B', '#FFFFFF', 'diag'], 'Lille': ['#E01E13', '#24215E', 'solid'], 'Brest': ['#E30613', '#FFFFFF', 'solid'],
+  'Nice': ['#C8102E', '#111111', 'stripes'], 'Rennes': ['#E13327', '#111111', 'solid'], 'Lorient': ['#F58113', '#111111', 'solid'], 'Lens': ['#FFD100', '#EC1C24', 'sleeves'],
+  'Toulouse': ['#5B2A86', '#FFFFFF', 'solid'], 'Le Mans': ['#E2001A', '#FFD100', 'solid'], 'Strasbourg': ['#009FE3', '#FFFFFF', 'solid'], 'Auxerre': ['#FFFFFF', '#00519E', 'solid'],
+  'Troyes': ['#1A3E8F', '#FFFFFF', 'solid'], 'Angers': ['#111111', '#FFFFFF', 'stripes'], 'Le Havre': ['#6CB4E4', '#0B2B5C', 'halves'],
+  // Saudi Pro League
+  'Al-Hilal': ['#005BAC', '#FFFFFF', 'solid'], 'Al-Nassr': ['#FCD116', '#1A3B73', 'solid'], 'Al-Qadsiah': ['#D50032', '#FFD100', 'solid'], 'Al-Ahli': ['#00843D', '#FFFFFF', 'solid'],
+  'Al-Ittihad': ['#FCD116', '#111111', 'stripes'], 'Neom': ['#00A19A', '#0B1F3A', 'solid'], 'Al-Shabab': ['#FFFFFF', '#111111', 'solid'], 'Al-Ettifaq': ['#00843D', '#E2231A', 'solid'],
+  'Al-Kholood': ['#E2001A', '#FFFFFF', 'solid'], 'Al-Khaleej': ['#00843D', '#FFD100', 'solid'], 'Al-Diriyah': ['#6B2C91', '#FFFFFF', 'solid'], 'Al-Fayha': ['#F58220', '#003F87', 'solid'],
+  'Al-Hazem': ['#E2001A', '#111111', 'solid'], 'Al-Riyadh': ['#E2001A', '#FFFFFF', 'solid'], 'Al-Faisaly': ['#7A0019', '#FFFFFF', 'solid'], 'Al-Fateh': ['#0055A4', '#FFFFFF', 'solid'],
+  'Al-Taawoun': ['#FFD100', '#003F87', 'solid'], 'Abha': ['#00843D', '#FFFFFF', 'solid'],
+  // Liga Portugal
+  'Porto': ['#003893', '#FFFFFF', 'stripes'], 'Benfica': ['#E20E0E', '#FFFFFF', 'solid'], 'Sporting CP': ['#008057', '#FFFFFF', 'hoops'], 'Santa Clara': ['#D2001F', '#FFFFFF', 'solid'],
+  'Gil Vicente': ['#CE1126', '#003F87', 'solid'], 'Arouca': ['#FFD800', '#1F3E8F', 'solid'], 'Braga': ['#E10600', '#FFFFFF', 'sleeves'], 'Académico de Viseu': ['#111111', '#FFFFFF', 'solid'],
+  'Alverca': ['#003F87', '#FFFFFF', 'solid'], 'Casa Pia': ['#111111', '#FFFFFF', 'solid'], 'Estoril Praia': ['#FFE600', '#003F87', 'stripes'], 'Estrela da Amadora': ['#E30613', '#00843D', 'stripes'],
+  'Famalicão': ['#0066B3', '#FFFFFF', 'solid'], 'Marítimo': ['#00843D', '#E30613', 'stripes'], 'Moreirense': ['#009B3A', '#FFFFFF', 'stripes'], 'Nacional': ['#111111', '#FFFFFF', 'stripes'],
+  'Rio Ave': ['#00843D', '#FFFFFF', 'stripes'], 'Vitória de Guimarães': ['#FFFFFF', '#111111', 'solid'],
+  // MLS
+  'Nashville SC': ['#ECE83A', '#1F1646', 'solid'], 'Vancouver Whitecaps': ['#12284C', '#FFFFFF', 'solid'], 'Inter Miami': ['#F7B5CD', '#231F20', 'solid'],
+  'New England Revolution': ['#0A2240', '#CE0E2D', 'solid'], 'FC Dallas': ['#E81F3E', '#2A4076', 'hoops'], 'Chicago Fire': ['#AF2626', '#FFFFFF', 'band'], 'Charlotte FC': ['#1A85C8', '#111111', 'solid'],
+  'St. Louis City SC': ['#EC1458', '#001544', 'solid'], 'San Jose Earthquakes': ['#0D4C92', '#111111', 'solid'], 'Houston Dynamo': ['#FF6B00', '#111111', 'solid'],
+  'Philadelphia Union': ['#071B2C', '#B19B69', 'solid'], 'Columbus Crew': ['#FEDD00', '#111111', 'solid'], 'LAFC': ['#111111', '#C39E6D', 'solid'], 'Portland Timbers': ['#00482B', '#D69A00', 'solid'],
+  'Orlando City': ['#633492', '#FFFFFF', 'solid'], 'Seattle Sounders': ['#5D9741', '#005595', 'solid'], 'FC Cincinnati': ['#263B80', '#F05323', 'solid'], 'Real Salt Lake': ['#B30838', '#013A81', 'solid'],
+  'Minnesota United': ['#231F20', '#8CD2F4', 'solid'], 'LA Galaxy': ['#FFFFFF', '#00245D', 'sash'], 'Colorado Rapids': ['#862633', '#8BB8E8', 'solid'], 'New York Red Bulls': ['#FFFFFF', '#ED1E36', 'solid'],
+  'New York City FC': ['#6CACE4', '#041E42', 'solid'], 'Toronto FC': ['#B81137', '#FFFFFF', 'solid'], 'San Diego FC': ['#0F1A2F', '#A3E0E6', 'solid'], 'Austin FC': ['#00B140', '#111111', 'solid'],
+  'Atlanta United': ['#111111', '#80000A', 'stripes'], 'D.C. United': ['#111111', '#EF3E42', 'solid'], 'Sporting Kansas City': ['#93B1D7', '#0C2340', 'solid'], 'CF Montréal': ['#111111', '#0033A1', 'solid'],
+  // More clubs
+  'West Ham United': ['#7A263A', '#1BB1E7', 'sleeves'], 'Wolverhampton Wanderers': ['#FDB913', '#231F20', 'solid'], 'Leicester City': ['#003090', '#FDBE11', 'solid'],
+  'Southampton': ['#D71920', '#FFFFFF', 'stripes'], 'Wrexham': ['#D7182A', '#FFFFFF', 'solid'], 'Girona': ['#CD2534', '#FFFFFF', 'stripes'], 'Celtic': ['#018749', '#FFFFFF', 'hoops'],
+  'Rangers': ['#1B458F', '#FFFFFF', 'solid'], 'Ajax': ['#FFFFFF', '#D2122E', 'centre'], 'PSV': ['#ED1C24', '#FFFFFF', 'stripes'], 'Feyenoord': ['#E30613', '#FFFFFF', 'halves'],
+  'Galatasaray': ['#A90432', '#FDB912', 'halves'], 'Fenerbahçe': ['#1A2B5B', '#FFED00', 'stripes'], 'Boca Juniors': ['#103F79', '#F3B229', 'band'], 'River Plate': ['#FFFFFF', '#E30613', 'sash'],
+  'Flamengo': ['#C3281E', '#111111', 'hoops'], 'Club América': ['#FFE200', '#0F2341', 'solid'], 'Al-Ettifaq FC': ['#00843D', '#E2231A', 'solid'],
+};
+// Club picker: leagues in current table order
+const PICKER = [
+  ['Premier League', 'Table as of 10 Dec 2026', ['Arsenal', 'Manchester City', 'Liverpool', 'Brighton & Hove Albion', 'Leeds United', 'Brentford', 'Chelsea', 'Bournemouth', 'Hull City', 'Tottenham Hotspur', 'Aston Villa', 'Newcastle United', 'Everton', 'Coventry City', 'Nottingham Forest', 'Fulham', 'Ipswich Town', 'Sunderland', 'Manchester United', 'Crystal Palace']],
+  ['LaLiga', 'Table as of 10 Dec 2026', ['Barcelona', 'Real Madrid', 'Atlético Madrid', 'Real Betis', 'Sevilla', 'Athletic Club', 'Real Sociedad', 'Villarreal', 'Alavés', 'Racing Santander', 'Osasuna', 'Deportivo La Coruña', 'Rayo Vallecano', 'Espanyol', 'Valencia', 'Celta Vigo', 'Getafe', 'Levante', 'Elche', 'Málaga']],
+  ['Serie A', 'Table as of 10 Dec 2026', ['Lazio', 'Roma', 'Inter', 'AC Milan', 'Como', 'Frosinone', 'Juventus', 'Bologna', 'Napoli', 'Atalanta', 'Genoa', 'Cagliari', 'Torino', 'Monza', 'Lecce', 'Fiorentina', 'Venezia', 'Sassuolo', 'Udinese', 'Parma']],
+  ['Bundesliga', 'Table as of 10 Dec 2026', ['Borussia Dortmund', 'Bayern Munich', 'Bayer Leverkusen', 'SC Freiburg', 'RB Leipzig', 'Werder Bremen', 'Eintracht Frankfurt', 'FC Augsburg', 'Mainz 05', 'SV Elversberg', 'Hamburger SV', 'VfB Stuttgart', '1. FC Köln', 'SC Paderborn', 'TSG Hoffenheim', 'Schalke 04', 'Union Berlin', 'Borussia Mönchengladbach']],
+  ['Ligue 1', 'Table as of 10 Dec 2026', ['Paris Saint-Germain', 'Marseille', 'Paris FC', 'Lyon', 'Monaco', 'Lille', 'Brest', 'Nice', 'Rennes', 'Lorient', 'Lens', 'Toulouse', 'Le Mans', 'Strasbourg', 'Auxerre', 'Troyes', 'Angers', 'Le Havre']],
+  ['Saudi Pro League', 'Table as of 5 Dec 2026', ['Al-Hilal', 'Al-Nassr', 'Al-Qadsiah', 'Al-Ahli', 'Al-Ittihad', 'Neom', 'Al-Shabab', 'Al-Ettifaq', 'Al-Kholood', 'Al-Khaleej', 'Al-Diriyah', 'Al-Fayha', 'Al-Hazem', 'Al-Riyadh', 'Al-Faisaly', 'Al-Fateh', 'Al-Taawoun', 'Abha']],
+  ['Liga Portugal', 'Top of the table as of 29 Nov 2026, then A–Z', ['Porto', 'Benfica', 'Sporting CP', 'Santa Clara', 'Gil Vicente', 'Arouca', 'Braga', 'Académico de Viseu', 'Alverca', 'Casa Pia', 'Estoril Praia', 'Estrela da Amadora', 'Famalicão', 'Marítimo', 'Moreirense', 'Nacional', 'Rio Ave', 'Vitória de Guimarães']],
+  ['MLS', 'Final 2026 regular-season table', ['Nashville SC', 'Vancouver Whitecaps', 'Inter Miami', 'New England Revolution', 'FC Dallas', 'Chicago Fire', 'Charlotte FC', 'St. Louis City SC', 'San Jose Earthquakes', 'Houston Dynamo', 'Philadelphia Union', 'Columbus Crew', 'LAFC', 'Portland Timbers', 'Orlando City', 'Seattle Sounders', 'FC Cincinnati', 'Real Salt Lake', 'Minnesota United', 'LA Galaxy', 'Colorado Rapids', 'New York Red Bulls', 'New York City FC', 'Toronto FC', 'San Diego FC', 'Austin FC', 'Atlanta United', 'D.C. United', 'Sporting Kansas City', 'CF Montréal']],
+  ['More clubs', 'A–Z', ['Ajax', 'Boca Juniors', 'Celtic', 'Club América', 'Fenerbahçe', 'Feyenoord', 'Flamengo', 'Galatasaray', 'Girona', 'Leicester City', 'PSV', 'Rangers', 'River Plate', 'Southampton', 'West Ham United', 'Wolverhampton Wanderers', 'Wrexham']],
+];
+// Names used in the 2023-24 player database
+const ALIAS = { 'Man City': 'Manchester City', 'Man United': 'Manchester United', 'Tottenham': 'Tottenham Hotspur', 'Newcastle': 'Newcastle United', 'Brighton': 'Brighton & Hove Albion', 'West Ham': 'West Ham United', 'Wolves': 'Wolverhampton Wanderers', 'Nottm Forest': 'Nottingham Forest', 'Milan': 'AC Milan', 'Bayern': 'Bayern Munich', 'Dortmund': 'Borussia Dortmund', 'Leverkusen': 'Bayer Leverkusen', 'Stuttgart': 'VfB Stuttgart', 'Frankfurt': 'Eintracht Frankfurt', 'PSG': 'Paris Saint-Germain', 'Al Nassr': 'Al-Nassr', 'Al Hilal': 'Al-Hilal', 'Al Ittihad': 'Al-Ittihad', 'Al Ahli': 'Al-Ahli', 'Al Ettifaq': 'Al-Ettifaq' };
+const kitOf = n => KIT[n] || KIT[ALIAS[n]] || null;
+if (typeof module !== 'undefined' && typeof window === 'undefined') module.exports = { KIT, PICKER, ALIAS, kitOf };
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const dayNo = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(2026, 11, 1)) / 864e5) + 1;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/ı/g, 'i').toLowerCase();
+const SEARCH = PLAYERS.map(p => fold(p.name + ' ' + p.club));
+const PART = new Set(['van', 'de', 'di', 'da', 'der', 'ter', 'mac', 'ben', 'el', 'le', 'dos', 'du', 'del', 'zambo', 'saint', 'al', 'en', 'kolo', 'martínez']);
+const shortName = n => { const w = n.split(' '); if (w.length < 2) return n; let k = w.length - 1; while (k > 1 && PART.has(w[k - 1].toLowerCase().replace(/-.*$/, ''))) k--; return w.slice(k).join(' '); };
+const TORSO = 'M3.5 40.2c1-10 8.2-15.2 18.5-15.2s17.5 5.2 18.5 15.2z';
+function SIL(club, uid, cls) {
+  const k = kitOf(club) || ['#888888', '#ffffff', 'solid']; const [a, b, pat] = k;
+  let defs = '', fill = a, extra = '';
+  const clip = `<clipPath id="c${uid}"><path d="${TORSO}"/></clipPath>`, inClip = x => `<g clip-path="url(#c${uid})">${x}</g>`;
+  if (pat === 'stripes') { defs = `<pattern id="p${uid}" width="7" height="41" patternUnits="userSpaceOnUse"><rect width="3.5" height="41" fill="${a}"/><rect x="3.5" width="3.5" height="41" fill="${b}"/></pattern>`; fill = `url(#p${uid})`; }
+  else if (pat === 'hoops') { defs = `<pattern id="p${uid}" width="44" height="6" y="25" patternUnits="userSpaceOnUse"><rect width="44" height="3" fill="${a}"/><rect y="3" width="44" height="3" fill="${b}"/></pattern>`; fill = `url(#p${uid})`; }
+  else if (pat === 'sleeves') { defs = clip; extra = inClip(`<rect y="24" width="12" height="18" fill="${b}"/><rect x="32" y="24" width="12" height="18" fill="${b}"/>`); }
+  else if (pat === 'halves') { defs = clip; extra = inClip(`<rect x="22" y="24" width="22" height="18" fill="${b}"/>`); }
+  else if (pat === 'diag') { defs = clip; extra = inClip(`<path d="M0 25 L44 42 L0 42z" fill="${b}"/>`); }
+  else if (pat === 'sash') { defs = clip; extra = inClip(`<path d="M8 25 L16 25 L40 42 L30 42z" fill="${b}"/>`); }
+  else if (pat === 'band') { defs = clip; extra = inClip(`<rect y="31" width="44" height="4.5" fill="${b}"/>`); }
+  else if (pat === 'centre') { defs = clip; extra = inClip(`<rect x="18.5" y="24" width="7" height="18" fill="${b}"/>`); }
+  const busy = pat === 'stripes' || pat === 'hoops', edge = busy ? 'rgba(255,255,255,.9)' : b;
+  const headEdge = contrast(a, b) < 1.3 ? '#ffffff' : b;
+  return `<svg class="${cls || 'sil'}" viewBox="0 0 44 41" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>${defs}</defs><path d="${TORSO}" fill="${fill}"/>${extra}<path d="${TORSO}" fill="none" stroke="${edge}" stroke-width="1.6"/><path d="M15.5 25.8l6.5 6.4 6.5-6.4" fill="none" stroke="${busy ? '#ffffff' : b}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="12.8" r="8.6" fill="${a}" stroke="${headEdge}" stroke-width="1.6"/></svg>`;
+}
+
+// ---------- club theming ----------
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const lum = h => { const [r, g, b] = hex(h).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+const inkOn = h => contrast(h, '#111111') >= contrast(h, '#ffffff') ? '#111111' : '#ffffff';
+function applyTheme(club) {
+  const r = document.documentElement.style;
+  const kit = club ? kitOf(club) : null;
+  if (!kit) {
+    r.setProperty('--bg', '#07080b'); r.setProperty('--panel', '#0f1013'); r.setProperty('--glow', '#16261c');
+    r.setProperty('--c1', '#0b0b0b'); r.setProperty('--c2', '#d4af37'); r.setProperty('--acc', '#d4af37'); r.setProperty('--onAcc', '#111'); r.setProperty('--on1', '#ffffff');
+    r.setProperty('--face', 'linear-gradient(165deg,#f8e7a1,#e2bc52 45%,#c99a2e)'); r.setProperty('--faceInk', '#3a2a05');
+    r.setProperty('--rim', 'linear-gradient(160deg,#ffffff,#d4af37 40%,#f6d670 65%,#9a6b10)');
+    $('clubName').textContent = 'Classic gold'; return;
+  }
+  const [c1, c2] = kit; club = KIT[club] ? club : ALIAS[club];
+  const bg = '#0c0d11';
+  const acc = contrast(c2, bg) >= 3 ? c2 : contrast(c1, bg) >= 3 ? c1 : '#ffffff';
+  const L1 = lum(c1); r.setProperty('--bg', `color-mix(in srgb,${c1} ${L1 > .45 ? 8 : L1 > .2 ? 14 : 22}%,#07080b)`); r.setProperty('--panel', `color-mix(in srgb,${c1} ${L1 > .45 ? 6 : 12}%,#0c0d11)`); r.setProperty('--glow', `color-mix(in srgb,${c1} ${L1 > .45 ? 16 : 40}%,#0a0b0f)`);
+  r.setProperty('--c1', c1); r.setProperty('--c2', c2); r.setProperty('--acc', acc); r.setProperty('--onAcc', inkOn(acc)); r.setProperty('--on1', inkOn(c1));
+  r.setProperty('--face', `linear-gradient(170deg,color-mix(in srgb,${c1} 82%,#fff) 0%,${c1} 50%,color-mix(in srgb,${c1} 70%,#000) 100%)`); r.setProperty('--faceInk', inkOn(c1));
+  r.setProperty('--rim', `linear-gradient(160deg,#ffffff,${c2} 35%,color-mix(in srgb,${c2} 60%,#000) 70%,color-mix(in srgb,${c2} 60%,#fff))`);
+  $('clubName').textContent = club;
+}
+function drawClubs(q) {
+  const f = fold(q || '');
+  let n = 0;
+  $('clubList').innerHTML = PICKER.map(([g, note, clubs]) => {
+    const hit = clubs.filter(c => fold(c).includes(f) || fold(g).includes(f)).sort((x, y) => fold(x).replace(/^(1\. )/, '').localeCompare(fold(y).replace(/^(1\. )/, '')));
+    if (!hit.length) return '';
+    return `<h4>${esc(g)}</h4><div class="cgrid">${hit.map(c => `<button class="cbtn" data-club="${esc(c)}">${SIL(c, 'k' + (n++), 'k')}<span class="cn">${esc(c)}</span></button>`).join('')}</div>`;
+  }).join('') || '<p>No club by that name yet.</p>';
+}
+function openClubs() { drawClubs(''); $('teamQ').value = ''; $('teamDlg').showModal(); }
+$('teamQ').addEventListener('input', e => drawClubs(e.target.value));
+$('clubList').addEventListener('click', e => { const b = e.target.closest('.cbtn'); if (!b) return; store.set('fullchem:club', b.dataset.club); applyTheme(b.dataset.club); $('teamDlg').close(); });
+const skipClub = () => { if (store.get('fullchem:club', null) == null) store.set('fullchem:club', ''); applyTheme(store.get('fullchem:club', '')); $('teamDlg').close(); };
+$('teamSkip').addEventListener('click', skipClub);
+$('teamX').addEventListener('click', skipClub);
+$('teamDlg').addEventListener('close', () => { if (store.get('fullchem:club', null) == null) store.set('fullchem:club', ''); if (!store.get('fullchem:seenHow', false)) { store.set('fullchem:seenHow', true); $('howDlg').showModal(); } });
+$('clubBtn').addEventListener('click', openClubs);
+
+// ---------- game state ----------
+let PZ = null, S = store.get('fullchem:' + today, null) || { cur: 0, p: [0, 1, 2, 3].map(() => ({ tries: [], solved: false })) };
+let picks = {};
+function slotLabel(f, i) { const s = FORMATIONS[f].slots, pos = s[i][0], same = s.map((x, j) => x[0] === pos ? j : -1).filter(j => j >= 0); return same.length < 2 ? pos : pos + (s[i][1] < 50 ? ' (left)' : ' (right)'); }
+const xiOf = (pz, fill) => pz.ids.map((id, i) => pz.holes.includes(i) ? (fill && fill[i] != null ? PLAYERS[fill[i]] : null) : PLAYERS[id]);
+const st = () => S.p[S.cur];
+const done = i => S.p[i].solved || S.p[i].tries.length >= 3;
+const pointsOf = i => S.p[i].solved ? 4 - S.p[i].tries.length : 0;
+const evalXI = (pz, xi) => pz.mode === 'modern' ? modernChem(pz.f, xi, pz.mgr) : classicChem(pz.f, xi, pz.mgr, pz.loyal);
+
+function drawTabs() {
+  $('tabs').innerHTML = PZ.map((pz, i) => {
+    const s = S.p[i], status = s.solved ? `<span class="st win">✓ +${pointsOf(i)}</span>` : s.tries.length >= 3 ? '<span class="st lose">Missed</span>' : s.tries.length ? `<span class="st">${3 - s.tries.length} left</span>` : '';
+    return `<button class="tile" role="tab" aria-selected="${i === S.cur}" data-i="${i}">${status}<b>Challenge ${i + 1}</b><small>${pz.mode === 'modern' ? 'Modern' : 'Classic'} · ${pz.holes.length} missing<span class="fm"> · ${esc(pz.f)}</span></small></button>`;
+  }).join('');
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; S.cur = +b.dataset.i; picks = {}; store.set('fullchem:' + today, S); render(); });
+
+// ---------- pitch ----------
+function drawPitch(xi, res, showChem, anim) {
+  const pz = PZ[S.cur], F = FORMATIONS[pz.f]; anim = anim || {}; let li = 0;
+  let svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".35" vector-effect="non-scaling-stroke"><rect x="3" y="3" width="94" height="94" vector-effect="non-scaling-stroke"/><circle cx="50" cy="3" r="11" vector-effect="non-scaling-stroke"/><rect x="25" y="81" width="50" height="16" vector-effect="non-scaling-stroke"/><rect x="38" y="91" width="24" height="6" vector-effect="non-scaling-stroke"/></g><g class="links">`;
+  if (pz.mode === 'classic') {
+    const links = res ? res.links : F.links.map(([a, b]) => ({ a, b, v: null }));
+    for (const l of links) {
+      const A = F.slots[l.a], B = F.slots[l.b], on = showChem && l.v != null;
+      const col = !on ? 'rgba(255,255,255,.3)' : l.v >= 2 ? '#3be27f' : l.v === 1 ? '#ffb020' : '#ff4d5e';
+      svg += `<line${anim.check && on ? ` class="draw" style="--d:${(li++) * 45}ms;stroke-width:3.5px"` : ` style="stroke-width:${on ? 3.5 : 2}px"`} x1="${A[1]}" y1="${A[2]}" x2="${B[1]}" y2="${B[2]}" stroke="${col}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+    }
+  }
+  svg += '</g></svg>';
+  const cards = F.slots.map(([pos, x, y], i) => {
+    const p = xi[i], hole = pz.holes.includes(i), r = res && res.per[i];
+    const lab = esc(slotLabel(pz.f, i).replace(' (left)', '').replace(' (right)', ''));
+    if (!p) return `<div class="card hole" data-s="${i}" style="left:${x}%;top:${y}%" role="button" aria-label="Fill ${esc(slotLabel(pz.f, i))}"><div class="rim"></div><div class="face"><b>+</b><span>${lab}</span></div></div>`;
+    let num = '–', pips = '<i></i><i></i><i></i>';
+    if (showChem && r) {
+      if (pz.mode === 'modern') { num = r.out ? '0' : String(r.chem); const c = r.chem === 3 ? 'g' : r.chem === 2 ? 'm' : 'b'; pips = [0, 1, 2].map(k => `<i class="${k < r.chem ? c : ''}"></i>`).join(''); }
+      else { num = r.ten ? '10' : '<10'; pips = r.ten ? '<i class="g"></i><i class="g"></i><i class="g"></i>' : '<i class="b"></i><i></i><i></i>'; }
+    }
+    let tags = '';
+    if (pz.mode === 'classic') { const t = []; if (pz.mgr.nat === p.nat || pz.mgr.league === p.league) t.push('M'); if (pz.loyal.includes(p.id)) t.push('L'); if (t.length) tags = `<span class="tags">${t.map(k => `<i title="${k === 'M' ? 'Manager bonus' : 'Loyalty bonus'}">${k}</i>`).join('')}</span>`; }
+    const title = showChem && r ? (pz.mode === 'modern' ? (r.out ? 'Out of position' : `Chemistry ${r.chem}: club ${r.club}, nation ${r.nat}, league ${r.league}`) : `Average link ${r.L.toFixed(2)}`) : '';
+    const cls = (hole ? (anim.answer ? ' picked ans' : ' picked') : '') + (anim.flip === i ? ' flip' : '') + (anim.check ? ' reveal' : '') + (anim.check && r && !(pz.mode === 'modern' ? r.chem === 3 : r.ten) ? ' short' : '');
+    return `<div class="card${cls}" data-s="${i}" style="left:${x}%;top:${y}%;--d:${anim.check ? 250 + i * 70 : 0}ms" title="${esc(p.name)}${title ? ' · ' + esc(title) : ''}">${tags}<div class="rim"></div><div class="face"><div class="band"></div><div class="chem"><b>${lab}</b><i class="fl fl-${p.nat}" role="img" aria-label="${esc(NATIONS[p.nat])}"></i></div>${SIL(p.club, `${S.cur}-${i}`)}<div class="nm">${esc(shortName(p.name))}</div><div class="cl">${esc(p.club)}</div><div class="pips" title="Chemistry ${num}">${pips}</div></div></div>`;
+  }).join('');
+  $('pitch').innerHTML = svg + cards;
+  if (anim.win) burst();
+}
+function burst() {
+  const p = $('pitch'), cs = getComputedStyle(document.documentElement), cols = [cs.getPropertyValue('--c1'), cs.getPropertyValue('--c2'), cs.getPropertyValue('--acc'), '#3be27f', '#ffffff'];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'burst'; box.setAttribute('aria-hidden', 'true');
+  for (let k = 0; k < 60; k++) { const i = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260; i.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 60}px;--r:${Math.random() * 720 - 360}deg;--c:${cols[k % cols.length]};animation-delay:${900 + Math.random() * 200}ms`; box.appendChild(i); }
+  p.appendChild(box); p.classList.remove('win'); void p.offsetWidth; p.classList.add('win'); setTimeout(() => box.remove(), 2600);
+}
+$('pitch').addEventListener('click', e => { const c = e.target.closest('.card[data-s]'); if (c && PZ[S.cur].holes.includes(+c.dataset.s)) { const inp = $('in' + c.dataset.s); if (inp && !inp.disabled) inp.focus(); } });
+
+// ---------- panel ----------
+function drawPanel(res, anim) {
+  anim = anim || {};
+  const pz = PZ[S.cur], s = st(), modern = pz.mode === 'modern', fin = done(S.cur);
+  $('pTitle').textContent = `${modern ? 'Modern' : 'Classic'} chemistry`;
+  $('sysTag').textContent = `Challenge ${S.cur + 1} · ${modern ? 'FIFA 23 onward' : 'FIFA 21–22'} rules`;
+  $('mgr').innerHTML = `Manager <i class="fl fl-${pz.mgr.nat}" aria-hidden="true"></i><b>${esc(NATIONS[pz.mgr.nat])} · ${esc(pz.mgr.league)}</b> · ${esc(pz.f)}${pz.loyal.length ? ` · ${pz.loyal.length} loyal` : ''}`;
+  const per = res.per.filter(Boolean), empty = pz.holes.filter(h => res.per[h] == null).length;
+  const rows = modern ? [
+    [per.filter(r => !r.out).length === 11, 'Every player in a listed position', `${per.filter(r => !r.out).length}/11`],
+    [per.filter(r => r.chem === 3).length === 11, 'Every player on 3 chemistry', `${per.filter(r => r.chem === 3).length}/11`],
+    [res.total === 33, 'Team chemistry', `${res.total}/33`],
+  ] : [
+    [per.filter(r => r.fit === 'natural').length === 11, 'Every player in his natural position', `${per.filter(r => r.fit === 'natural').length}/11`],
+    [res.tens === 11, 'Every player on 10 chemistry', `${res.tens}/11`],
+    [res.tens === 11, 'Team chemistry', res.tens === 11 ? '100' : '100 needed'],
+  ];
+  rows.push([empty === 0, pz.holes.length > 1 ? 'Fill the empty slots' : 'Fill the empty slot', empty === 0 ? 'Done' : pz.holes.map(h => slotLabel(pz.f, h).replace(' (left)', ' (L)').replace(' (right)', ' (R)')).join(', ')]);
+  $('reqs').innerHTML = rows.map(([ok, l, v], k) => `<div class="req${ok ? ' ok' : ''}${anim.check && ok ? ' tick' : ''}" style="--d:${300 + k * 150}ms"><span class="ic">${ok ? '✓' : ''}</span><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+  $('rule').textContent = modern
+    ? 'Shared club gives chemistry at 2/4/7 players, nation at 2/5/8, league at 3/5/8. The manager counts once for his nation and league.'
+    : 'Links: +2 same club or +1 same league, plus +1 same nation. Natural position plus an average link of 1.6 gives 10, or 1.0 with an M or L bonus.';
+  $('slots').innerHTML = pz.holes.map(h => {
+    const v = picks[h] != null ? PLAYERS[picks[h]].name : '';
+    return `<div class="slotRow"><label for="in${h}">Search player · ${esc(slotLabel(pz.f, h))}</label><input id="in${h}" data-h="${h}" autocomplete="off" spellcheck="false" placeholder="Type a player's name" value="${esc(v)}" ${fin ? 'disabled' : ''} role="combobox" aria-expanded="false" aria-controls="sg${h}"><div class="sugg" id="sg${h}" role="listbox" hidden></div></div>`;
+  }).join('');
+  $('tries').innerHTML = `Submissions ${[0, 1, 2].map(k => `<i class="${k < s.tries.length ? (s.solved && k === s.tries.length - 1 ? 'won' : 'used') : ''}"></i>`).join('')}`;
+  $('checkBtn').textContent = fin ? (S.cur < 3 ? 'Next challenge' : 'See results') : 'Submit squad';
+  $('checkBtn').disabled = fin ? false : pz.holes.some(h => picks[h] == null);
+}
+
+// ---------- autocomplete ----------
+let active = -1;
+function suggest(inp) {
+  const h = +inp.dataset.h, box = $('sg' + h), q = fold(inp.value.trim()), pz = PZ[S.cur];
+  if (q.length < 2) { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); return; }
+  const taken = new Set([...pz.ids.filter((id, i) => !pz.holes.includes(i)), ...Object.entries(picks).filter(([k]) => +k !== h).map(([, v]) => v)]);
+  const words = q.split(/\s+/);
+  const hits = PLAYERS.filter((p, i) => !taken.has(p.id) && words.every(w => SEARCH[i].includes(w))).slice(0, 8);
+  active = -1;
+  box.innerHTML = hits.length ? hits.map(p => `<button type="button" role="option" data-id="${p.id}"><i class="fl fl-${p.nat}" aria-hidden="true"></i><span class="who">${esc(p.name)}<small>${esc(p.club)} · ${esc(p.league)} · ${esc(NATIONS[p.nat])}</small></span><span class="ptag">${esc(pz.mode === 'classic' ? p.pos[0] : p.pos.join('/'))}</span></button>`).join('') : '<div style="padding:10px 12px;color:var(--mute)">No player by that name in the 2023-24 database.</div>';
+  box.hidden = false; inp.setAttribute('aria-expanded', 'true');
+}
+function choose(h, id) { picks[h] = id; render(false, { flip: h }); const nxt = PZ[S.cur].holes.find(x => picks[x] == null); if (nxt != null) $('in' + nxt).focus(); else $('checkBtn').focus(); }
+$('slots').addEventListener('input', e => {
+  if (!e.target.matches('input')) return;
+  delete picks[+e.target.dataset.h];
+  const pz = PZ[S.cur], none = pz.holes.every(h => picks[h] == null), xi = xiOf(pz, picks);
+  drawPitch(xi, none ? evalXI(pz, xi) : null, none); $('checkBtn').disabled = true; suggest(e.target);
+});
+$('slots').addEventListener('click', e => { const b = e.target.closest('.sugg button'); if (b) choose(+b.closest('.slotRow').querySelector('input').dataset.h, +b.dataset.id); });
+$('slots').addEventListener('keydown', e => {
+  if (!e.target.matches('input')) return;
+  const box = $('sg' + e.target.dataset.h), items = [...box.querySelectorAll('button')];
+  if (box.hidden || !items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { active = (active + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; items.forEach((b, k) => b.classList.toggle('on', k === active)); e.preventDefault(); }
+  else if (e.key === 'Enter') { const b = items[Math.max(0, active)]; choose(+e.target.dataset.h, +b.dataset.id); e.preventDefault(); }
+  else if (e.key === 'Escape') box.hidden = true;
+});
+document.addEventListener('click', e => { if (!e.target.closest('.slotRow')) document.querySelectorAll('.sugg').forEach(b => b.hidden = true); });
+
+// ---------- checking ----------
+function check() {
+  const pz = PZ[S.cur], s = st();
+  if (done(S.cur)) { if (S.cur < 3) { S.cur++; picks = {}; store.set('fullchem:' + today, S); render(); } else finish(); return; }
+  const fill = {}; pz.holes.forEach(h => fill[h] = picks[h]);
+  const res = evalXI(pz, xiOf(pz, fill));
+  s.tries.push(pz.holes.map(h => picks[h]));
+  if (res.full) s.solved = true;
+  store.set('fullchem:' + today, S);
+  logHistory();
+  render(true, { check: true, win: !!res.full });
+  if (PZ.every((_, i) => done(i))) setTimeout(finish, res.full ? 2300 : 1400);
+}
+$('checkBtn').addEventListener('click', check);
+function nextStep(n, t) { n = n || 0; for (let k = 0; k < 3; k++) if (n < t[k]) return { more: t[k] - n, to: k + 1 }; return null; }
+const KIND = { club: 'club', nat: 'nation', league: 'league' };
+function groupName(kind, p) { return kind === 'club' ? p.club : kind === 'nat' ? NATIONS[p.nat] : p.league; }
+function modernLine(p, r, cnt) {
+  if (r.out) return `<b>${esc(p.name)}</b> is out of position, so he earns nothing and counts for nobody.`;
+  const parts = ['club', 'nat', 'league'].map(k => {
+    const key = k === 'club' ? p.club : k === 'nat' ? p.nat : p.league, n = cnt[k][key] || 0, nx = nextStep(n, TH[k]);
+    return `${esc(groupName(k, p))} ${n}${r[k] ? ` <span class="up">+${r[k]}</span>` : ''}${nx && r.chem < 3 ? ` <span class="dim">(${nx.more} more for +${nx.to})</span>` : ''}`;
+  });
+  return `<b>${esc(p.name)}</b> ${r.chem}/3 · ${parts.join(' · ')}`;
+}
+function classicLine(p, i, r, links, xi) {
+  if (r.fit === 'off') return `<b>${esc(p.name)}</b> is out of position here, so he can't reach 10.`;
+  const mine = links.filter(l => (l.a === i || l.b === i) && l.v != null);
+  const sum = mine.reduce((a, l) => a + l.v, 0), list = mine.map(l => { const o = xi[l.a === i ? l.b : l.a]; return `${esc(shortName(o.name))} <span class="v${Math.min(2, l.v)}">${l.v}</span>`; }).join(', ');
+  const bonus = [r.mb ? 'manager' : '', r.lb ? 'loyalty' : ''].filter(Boolean).join(' + ');
+  if (r.need == null) return `<b>${esc(p.name)}</b> is in a related position and needs a bonus to reach 10. Links: ${list}.`;
+  const short = Math.max(0, Math.ceil(r.need * mine.length - sum - 1e-9));
+  return `<b>${esc(p.name)}</b> ${r.ten ? '10' : '&lt;10'} · links ${list} · average ${r.L.toFixed(2)} of ${r.need.toFixed(1)} needed${bonus ? ` (${bonus} bonus)` : ''}${short ? ` · <span class="dim">${short} more link point${short > 1 ? 's' : ''} needed</span>` : ''}`;
+}
+function feedbackFor(pz, res, last) {
+  const s = st(), modern = pz.mode === 'modern', xi = xiOf(pz, last);
+  const base = evalXI(pz, xiOf(pz, {}));
+  const ok = r => r && (modern ? r.chem === 3 : r.ten);
+  let head;
+  if (s.solved) head = `<span class="big" style="color:var(--good)">Full chem</span><p class="sum">${modern ? 'All 11 on 3. Team chemistry 33.' : 'All 11 on 10. Team chemistry 100.'} ${pz.count > 1 ? `${pz.count - 1} other ${pz.holes.length > 1 ? 'combinations' : 'players'} in the database would also have worked.` : 'That was the only answer in the database.'}</p>`;
+  else head = `<span class="big" style="color:var(--bad)">${modern ? res.total + ' of 33' : res.tens + ' of 11 on 10'}</span><p class="sum">Not full chem yet. Here's what that submission showed.</p>`;
+  // what the pick did
+  const pickLines = pz.holes.map(h => modern ? modernLine(xi[h], res.per[h], res.cnt) : classicLine(xi[h], h, res.per[h], res.links, xi));
+  const lifted = [], dropped = [];
+  res.per.forEach((r, i) => {
+    if (pz.holes.includes(i) || !r || !base.per[i]) return;
+    const a = modern ? base.per[i].chem : (base.per[i].ten ? 10 : 0), b = modern ? r.chem : (r.ten ? 10 : 0);
+    if (b > a) lifted.push(modern ? `${esc(shortName(xi[i].name))} ${a}→${b}` : `${esc(shortName(xi[i].name))} to 10`);
+    if (b < a) dropped.push(modern ? `${esc(shortName(xi[i].name))} ${a}→${b}` : `${esc(shortName(xi[i].name))} off 10`);
+  });
+  let html = head + `<div class="rv"><h4>Your pick${pz.holes.length > 1 ? 's' : ''}</h4><ul>${pickLines.map(l => `<li>${l}</li>`).join('')}${lifted.length ? `<li class="good">Lifted ${lifted.join(', ')}</li>` : ''}${dropped.length ? `<li class="bad">Dropped ${dropped.join(', ')}</li>` : ''}${!lifted.length && !dropped.length ? '<li class="dim">No change for anyone else.</li>' : ''}</ul></div>`;
+  if (!s.solved) {
+    const short = res.per.map((r, i) => ({ r, i })).filter(({ r, i }) => r && !ok(r) && !pz.holes.includes(i));
+    if (short.length) html += `<div class="rv"><h4>Still short</h4><ul>${short.slice(0, 5).map(({ r, i }) => `<li>${modern ? modernLine(xi[i], r, res.cnt) : classicLine(xi[i], i, r, res.links, xi)}</li>`).join('')}${short.length > 5 ? `<li class="dim">…and ${short.length - 5} more.</li>` : ''}</ul></div>`;
+    if (modern) {
+      // the single group whose next threshold would lift the most short players
+      const tally = {};
+      res.per.forEach((r, i) => { if (!r || r.out || r.chem >= 3) return; const p = xi[i]; for (const k of ['club', 'nat', 'league']) { const key = k === 'club' ? p.club : k === 'nat' ? p.nat : p.league, nx = nextStep(res.cnt[k][key], TH[k]); if (nx && nx.more === 1) { const id = k + '|' + key; tally[id] = tally[id] || { k, p, n: 0 }; tally[id].n++; } } });
+      const best = Object.values(tally).sort((a, b) => b.n - a.n)[0];
+      if (best) html += `<p class="lever">Key lever: one more in-position player from <b>${esc(groupName(best.k, best.p))}</b> (${KIND[best.k]}) would lift ${best.n} teammate${best.n > 1 ? 's' : ''} a point.</p>`;
+    }
+  }
+  if (!s.solved && s.tries.length >= 3) {
+    const ans = pz.holes.map(h => PLAYERS[pz.ids[h]]);
+    html += `<p class="lever">One answer: <b>${ans.map(p => `${esc(p.name)} (${esc(p.club)})`).join(' and ')}</b>.${pz.count > 1 ? ` There ${pz.count - 1 === 1 ? 'was 1 other' : 'were ' + (pz.count - 1) + ' others'} in the database.` : ''}</p>`;
+  }
+  return html;
+}
+function render(afterCheck, anim) {
+  if (!PZ) return; anim = anim || {};
+  const pz = PZ[S.cur], s = st(), fin = done(S.cur);
+  let fill, show, reqFill = null;
+  if (s.tries.length && (fin || afterCheck)) {
+    const lastTry = {}; pz.holes.forEach((h, k) => lastTry[h] = s.tries.at(-1)[k]);
+    fill = { ...lastTry };
+    if (fin && !s.solved) { reqFill = { ...lastTry }; pz.holes.forEach(h => fill[h] = pz.ids[h]); anim.answer = true; }
+    if (!fin) picks = { ...lastTry };
+    $('feedback').innerHTML = feedbackFor(pz, evalXI(pz, xiOf(pz, lastTry)), lastTry);
+    show = true;
+  } else {
+    fill = picks; show = pz.holes.every(h => picks[h] == null);
+    if (!s.tries.length) $('feedback').innerHTML = '';
+  }
+  const res = evalXI(pz, xiOf(pz, reqFill || (show ? fill : {})));
+  drawTabs();
+  drawPitch(xiOf(pz, fill), show ? evalXI(pz, xiOf(pz, fill)) : null, show, anim);
+  drawPanel(res, anim);
+}
+function logHistory() {
+  const H = store.get('fullchem:hist', {});
+  H[today] = { done: PZ.every((_, i) => done(i)), total: PZ.reduce((a, _, i) => a + pointsOf(i), 0), p: S.p.map((p, i) => ({ mode: PZ[i].mode, holes: PZ[i].holes.length, tries: p.tries.length, solved: p.solved, picks: p.tries.flat(), win: p.solved ? p.tries.at(-1) : [] })) };
+  store.set('fullchem:hist', H);
+}
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function computeStats() {
+  const H = store.get('fullchem:hist', {}), days = Object.keys(H).filter(d => H[d].done).sort();
+  let best = 0, cur = 0, run = 0, prev = null;
+  for (const d of days) { const dt = new Date(d + 'T12:00'); run = prev && Math.round((dt - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = dt; }
+  if (prev) { const gap = Math.round((new Date(today + 'T12:00') - prev) / 864e5); cur = gap <= 1 ? run : 0; }
+  const ch = days.flatMap(d => H[d].p);
+  const tries = [1, 2, 3].map(n => ch.filter(c => c.solved && c.tries === n).length).concat([ch.filter(c => !c.solved).length]);
+  const sys = ['modern', 'classic'].map(m => { const a = ch.filter(c => c.mode === m); return [a.filter(c => c.solved).length, a.length]; });
+  const dist = [[12, 12], [9, 11], [6, 8], [3, 5], [0, 2]].map(([lo, hi]) => [lo === hi ? '12' : `${lo}–${hi}`, days.filter(d => H[d].total >= lo && H[d].total <= hi).length, lo <= (H[today]?.total ?? -1) && (H[today]?.total ?? -1) <= hi && H[today]?.done]);
+  const used = {}; days.forEach(d => H[d].p.forEach(c => (c.win || []).forEach(id => used[id] = (used[id] || 0) + 1)));
+  const top = Object.entries(used).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return { played: days.length, cleared: ch.length ? Math.round(100 * ch.filter(c => c.solved).length / ch.length) : 0, cur, best, tries, sys, dist, top, bestScore: Math.max(0, ...days.map(d => H[d].total)) };
+}
+function barRows(rows, max) { return rows.map(([l, n, me]) => `<div class="bar${me ? ' me' : ''}"><span>${esc(l)}</span><span class="t"><i style="width:${max ? Math.round(100 * n / max) : 0}%"></i></span><b>${n}</b></div>`).join(''); }
+function openStats() {
+  if (PZ) logHistory();
+  const X = computeStats(), fin = PZ && PZ.every((_, i) => done(i));
+  if (fin) {
+    const total = PZ.reduce((a, _, i) => a + pointsOf(i), 0), sq = S.p.map(p => !p.solved ? '🟥' : p.tries.length === 1 ? '🟩' : p.tries.length === 2 ? '🟨' : '🟧').join(''), club = store.get('fullchem:club', '');
+    const share = `Full Chem #${dayNo} · ${total}/12\n${sq}\nModern · Classic · Modern · Classic${club ? '\nPlaying as ' + club : ''}`;
+    $('today').innerHTML = `<div class="todayBox"><div><div style="font:400 48px Anton,sans-serif;line-height:1;color:var(--acc)">${total}/12</div><div style="color:var(--mute);font-weight:600">${total === 12 ? 'Perfect chemistry' : total >= 8 ? 'Strong squad builder' : total >= 4 ? 'Getting there' : 'Rough transfer window'}</div></div><pre style="flex:1;margin:0" id="shareTxt">${esc(share)}</pre><div class="btns" style="margin:0"><button id="copyBtn">Copy result</button></div></div>`;
+    $('copyBtn').onclick = async () => { try { await navigator.clipboard.writeText(share); $('copyBtn').textContent = 'Copied'; } catch { $('copyBtn').textContent = 'Select the text to copy'; } };
+  } else $('today').innerHTML = `<p style="margin:0">Finish today's four challenges to add them to your stats.</p>`;
+  $('kpis').innerHTML = [['Days played', X.played], ['Cleared', X.cleared + '%'], ['Streak', X.cur], ['Best streak', X.best]].map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join('');
+  $('distBars').innerHTML = barRows(X.dist, Math.max(1, ...X.dist.map(r => r[1])));
+  $('tryBars').innerHTML = barRows([['1st try', X.tries[0]], ['2nd try', X.tries[1]], ['3rd try', X.tries[2]], ['Missed', X.tries[3]]], Math.max(1, ...X.tries));
+  $('sysBars').innerHTML = X.sys.map(([w, n], k) => `<div class="bar"><span>${k ? 'Classic' : 'Modern'}</span><span class="t"><i style="width:${n ? Math.round(100 * w / n) : 0}%"></i></span><b>${n ? Math.round(100 * w / n) + '%' : '–'}</b></div>`).join('');
+  $('topPicks').innerHTML = X.top.length ? X.top.map(([id, n]) => { const p = PLAYERS[id]; return `<div class="pick"><i class="fl fl-${p.nat}" aria-hidden="true"></i><b>${esc(p.name)}</b><small>${esc(p.club)} · ${n} solve${n > 1 ? 's' : ''}</small></div>`; }).join('') : '<p style="margin:0;color:var(--mute)">Players you solve with will show up here.</p>';
+  $('endNote').textContent = `Best score ${X.bestScore}/12 · New challenges at midnight. Stats stay in this browser.`;
+  if (!$('statsDlg').open) $('statsDlg').showModal();
+}
+const finish = openStats;
+$('howBtn').addEventListener('click', () => $('howDlg').showModal());
+$('howClose').addEventListener('click', () => $('howDlg').close());
+$('statsX').addEventListener('click', () => $('statsDlg').close());
+$('resBtn').addEventListener('click', openStats);
+
+$('daily').textContent = `Daily chem challenge · #${dayNo} · 2023-24 squads`;
+let saved = store.get('fullchem:club', null);
+if (saved && !KIT[saved] && ALIAS[saved]) { saved = ALIAS[saved]; store.set('fullchem:club', saved); }
+applyTheme(saved);
+$('feedback').textContent = 'Picking today’s squads…';
+if (saved == null) openClubs();
+setTimeout(() => {
+  const key = 'fullchem:pz:' + today;
+  PZ = store.get(key, null);
+  if (!PZ || PZ.some(p => !p)) { PZ = dailyPuzzles(PLAYERS, today); store.set(key, PZ); }
+  $('feedback').textContent = '';
+  render();
+}, 50);
+}
+</script>
+</body>
+</html>
