@@ -1,0 +1,3065 @@
+{
+"Aaron Ramsdale": [
+"GK"
+],
+"David Raya": [
+"GK"
+],
+"William Saliba": [
+"CB"
+],
+"Gabriel Magalhães": [
+"CB"
+],
+"Ben White": [
+"RB",
+"CB"
+],
+"Oleksandr Zinchenko": [
+"LB",
+"CM"
+],
+"Jurriën Timber": [
+"CB",
+"RB"
+],
+"Takehiro Tomiyasu": [
+"RB",
+"CB",
+"LB"
+],
+"Jakub Kiwior": [
+"CB",
+"LB"
+],
+"Declan Rice": [
+"CDM",
+"CM"
+],
+"Martin Ødegaard": [
+"CAM",
+"CM"
+],
+"Thomas Partey": [
+"CDM",
+"CM"
+],
+"Kai Havertz": [
+"CAM",
+"CM",
+"ST"
+],
+"Jorginho": [
+"CDM",
+"CM"
+],
+"Bukayo Saka": [
+"RW",
+"RM"
+],
+"Gabriel Martinelli": [
+"LW",
+"LM"
+],
+"Gabriel Jesus": [
+"ST",
+"LW"
+],
+"Leandro Trossard": [
+"LW",
+"ST"
+],
+"Eddie Nketiah": [
+"ST"
+],
+"Emile Smith Rowe": [
+"CAM",
+"LW"
+],
+"Fábio Vieira": [
+"CAM",
+"CM"
+],
+"Ederson": [
+"GK"
+],
+"Kyle Walker": [
+"RB"
+],
+"Rúben Dias": [
+"CB"
+],
+"Manuel Akanji": [
+"CB",
+"RB"
+],
+"Nathan Aké": [
+"CB",
+"LB"
+],
+"Joško Gvardiol": [
+"CB",
+"LB"
+],
+"John Stones": [
+"CB",
+"CDM"
+],
+"Rodri": [
+"CDM",
+"CM"
+],
+"Mateo Kovačić": [
+"CM"
+],
+"Kevin De Bruyne": [
+"CAM",
+"CM"
+],
+"Bernardo Silva": [
+"CAM",
+"CM",
+"RW"
+],
+"Phil Foden": [
+"CAM",
+"RW",
+"LW"
+],
+"Jack Grealish": [
+"LW",
+"LM"
+],
+"Jérémy Doku": [
+"LW",
+"RW"
+],
+"Erling Haaland": [
+"ST"
+],
+"Julián Álvarez": [
+"ST",
+"CAM"
+],
+"Rico Lewis": [
+"RB",
+"CM"
+],
+"Matheus Nunes": [
+"CM"
+],
+"Alisson": [
+"GK"
+],
+"Caoimhín Kelleher": [
+"GK"
+],
+"Trent Alexander-Arnold": [
+"RB"
+],
+"Virgil van Dijk": [
+"CB"
+],
+"Ibrahima Konaté": [
+"CB"
+],
+"Joël Matip": [
+"CB"
+],
+"Joe Gomez": [
+"CB",
+"RB"
+],
+"Andrew Robertson": [
+"LB"
+],
+"Kostas Tsimikas": [
+"LB"
+],
+"Alexis Mac Allister": [
+"CM",
+"CDM"
+],
+"Dominik Szoboszlai": [
+"CM",
+"CAM"
+],
+"Wataru Endō": [
+"CDM"
+],
+"Ryan Gravenberch": [
+"CM"
+],
+"Curtis Jones": [
+"CM"
+],
+"Harvey Elliott": [
+"CAM",
+"RW"
+],
+"Mohamed Salah": [
+"RW"
+],
+"Luis Díaz": [
+"LW"
+],
+"Darwin Núñez": [
+"ST"
+],
+"Cody Gakpo": [
+"LW",
+"ST"
+],
+"Diogo Jota": [
+"ST",
+"LW"
+],
+"André Onana": [
+"GK"
+],
+"Raphaël Varane": [
+"CB"
+],
+"Lisandro Martínez": [
+"CB"
+],
+"Harry Maguire": [
+"CB"
+],
+"Victor Lindelöf": [
+"CB"
+],
+"Luke Shaw": [
+"LB"
+],
+"Diogo Dalot": [
+"RB"
+],
+"Aaron Wan-Bissaka": [
+"RB"
+],
+"Casemiro": [
+"CDM"
+],
+"Sofyan Amrabat": [
+"CDM"
+],
+"Mason Mount": [
+"CM",
+"CAM"
+],
+"Bruno Fernandes": [
+"CAM"
+],
+"Christian Eriksen": [
+"CM"
+],
+"Marcus Rashford": [
+"LW",
+"ST"
+],
+"Alejandro Garnacho": [
+"LW"
+],
+"Antony": [
+"RW"
+],
+"Rasmus Højlund": [
+"ST"
+],
+"Anthony Martial": [
+"ST"
+],
+"Robert Sánchez": [
+"GK"
+],
+"Reece James": [
+"RB"
+],
+"Ben Chilwell": [
+"LB"
+],
+"Marc Cucurella": [
+"LB"
+],
+"Thiago Silva": [
+"CB"
+],
+"Levi Colwill": [
+"CB",
+"LB"
+],
+"Axel Disasi": [
+"CB"
+],
+"Benoît Badiashile": [
+"CB"
+],
+"Enzo Fernández": [
+"CM"
+],
+"Moisés Caicedo": [
+"CDM",
+"CM"
+],
+"Conor Gallagher": [
+"CM"
+],
+"Roméo Lavia": [
+"CDM"
+],
+"Cole Palmer": [
+"CAM",
+"RW"
+],
+"Raheem Sterling": [
+"RW",
+"LW"
+],
+"Mykhailo Mudryk": [
+"LW"
+],
+"Noni Madueke": [
+"RW"
+],
+"Nicolas Jackson": [
+"ST"
+],
+"Christopher Nkunku": [
+"ST",
+"CAM"
+],
+"Guglielmo Vicario": [
+"GK"
+],
+"Pedro Porro": [
+"RB"
+],
+"Destiny Udogie": [
+"LB"
+],
+"Cristian Romero": [
+"CB"
+],
+"Micky van de Ven": [
+"CB"
+],
+"Eric Dier": [
+"CB"
+],
+"Emerson Royal": [
+"RB"
+],
+"Yves Bissouma": [
+"CDM"
+],
+"Pape Matar Sarr": [
+"CM"
+],
+"Rodrigo Bentancur": [
+"CM"
+],
+"Pierre-Emile Højbjerg": [
+"CDM",
+"CM"
+],
+"James Maddison": [
+"CAM"
+],
+"Dejan Kulusevski": [
+"RW",
+"CAM"
+],
+"Son Heung-min": [
+"LW",
+"ST"
+],
+"Richarlison": [
+"ST"
+],
+"Brennan Johnson": [
+"RW"
+],
+"Manor Solomon": [
+"LW"
+],
+"Nick Pope": [
+"GK"
+],
+"Kieran Trippier": [
+"RB"
+],
+"Sven Botman": [
+"CB"
+],
+"Fabian Schär": [
+"CB"
+],
+"Dan Burn": [
+"CB",
+"LB"
+],
+"Jamaal Lascelles": [
+"CB"
+],
+"Tino Livramento": [
+"RB",
+"LB"
+],
+"Bruno Guimarães": [
+"CM",
+"CDM"
+],
+"Sandro Tonali": [
+"CM"
+],
+"Joelinton": [
+"CM",
+"LW"
+],
+"Sean Longstaff": [
+"CM"
+],
+"Miguel Almirón": [
+"RW"
+],
+"Anthony Gordon": [
+"LW"
+],
+"Harvey Barnes": [
+"LW"
+],
+"Jacob Murphy": [
+"RW"
+],
+"Alexander Isak": [
+"ST"
+],
+"Callum Wilson": [
+"ST"
+],
+"Emiliano Martínez": [
+"GK"
+],
+"Matty Cash": [
+"RB"
+],
+"Ezri Konsa": [
+"CB"
+],
+"Pau Torres": [
+"CB"
+],
+"Tyrone Mings": [
+"CB"
+],
+"Diego Carlos": [
+"CB"
+],
+"Lucas Digne": [
+"LB"
+],
+"Boubacar Kamara": [
+"CDM"
+],
+"Douglas Luiz": [
+"CM",
+"CDM"
+],
+"Youri Tielemans": [
+"CM"
+],
+"John McGinn": [
+"CM",
+"LM"
+],
+"Leon Bailey": [
+"RW",
+"RM"
+],
+"Moussa Diaby": [
+"RW"
+],
+"Ollie Watkins": [
+"ST"
+],
+"Jacob Ramsey": [
+"CAM",
+"CM"
+],
+"Nicolò Zaniolo": [
+"RW",
+"CAM"
+],
+"Jhon Durán": [
+"ST"
+],
+"Jason Steele": [
+"GK"
+],
+"Bart Verbruggen": [
+"GK"
+],
+"Lewis Dunk": [
+"CB"
+],
+"Adam Webster": [
+"CB"
+],
+"Pervis Estupiñán": [
+"LB"
+],
+"Joël Veltman": [
+"RB"
+],
+"Tariq Lamptey": [
+"RB"
+],
+"Pascal Groß": [
+"CM",
+"CAM"
+],
+"Billy Gilmour": [
+"CM"
+],
+"Carlos Baleba": [
+"CDM"
+],
+"Kaoru Mitoma": [
+"LW",
+"LM"
+],
+"Solly March": [
+"RM",
+"RW"
+],
+"Simon Adingra": [
+"LW",
+"RW"
+],
+"Facundo Buonanotte": [
+"CAM"
+],
+"Evan Ferguson": [
+"ST"
+],
+"João Pedro": [
+"ST",
+"CAM"
+],
+"Danny Welbeck": [
+"ST"
+],
+"Ansu Fati": [
+"LW"
+],
+"Alphonse Areola": [
+"GK"
+],
+"Łukasz Fabiański": [
+"GK"
+],
+"Kurt Zouma": [
+"CB"
+],
+"Nayef Aguerd": [
+"CB"
+],
+"Thilo Kehrer": [
+"CB",
+"RB"
+],
+"Emerson Palmieri": [
+"LB"
+],
+"Vladimír Coufal": [
+"RB"
+],
+"James Ward-Prowse": [
+"CM"
+],
+"Edson Álvarez": [
+"CDM"
+],
+"Tomáš Souček": [
+"CDM",
+"CM"
+],
+"Lucas Paquetá": [
+"CAM",
+"CM"
+],
+"Jarrod Bowen": [
+"RW"
+],
+"Mohammed Kudus": [
+"CAM",
+"RW"
+],
+"Michail Antonio": [
+"ST"
+],
+"Danny Ings": [
+"ST"
+],
+"José Sá": [
+"GK"
+],
+"Max Kilman": [
+"CB"
+],
+"Toti Gomes": [
+"CB"
+],
+"Nélson Semedo": [
+"RB"
+],
+"Rayan Aït-Nouri": [
+"LB"
+],
+"Mario Lemina": [
+"CDM"
+],
+"João Gomes": [
+"CM"
+],
+"Pedro Neto": [
+"RW"
+],
+"Matheus Cunha": [
+"ST",
+"CAM"
+],
+"Hwang Hee-chan": [
+"ST",
+"LW"
+],
+"Pablo Sarabia": [
+"RW",
+"CAM"
+],
+"Bernd Leno": [
+"GK"
+],
+"Kenny Tete": [
+"RB"
+],
+"Antonee Robinson": [
+"LB"
+],
+"Issa Diop": [
+"CB"
+],
+"Calvin Bassey": [
+"CB",
+"LB"
+],
+"João Palhinha": [
+"CDM"
+],
+"Andreas Pereira": [
+"CAM",
+"CM"
+],
+"Alex Iwobi": [
+"CM",
+"LW"
+],
+"Harrison Reed": [
+"CM"
+],
+"Willian": [
+"LW"
+],
+"Harry Wilson": [
+"RW"
+],
+"Raúl Jiménez": [
+"ST"
+],
+"Rodrigo Muniz": [
+"ST"
+],
+"Sam Johnstone": [
+"GK"
+],
+"Marc Guéhi": [
+"CB"
+],
+"Joachim Andersen": [
+"CB"
+],
+"Tyrick Mitchell": [
+"LB"
+],
+"Joel Ward": [
+"RB"
+],
+"Cheick Doucouré": [
+"CDM"
+],
+"Eberechi Eze": [
+"CAM",
+"LW"
+],
+"Michael Olise": [
+"RW"
+],
+"Jordan Ayew": [
+"RW",
+"ST"
+],
+"Odsonne Édouard": [
+"ST"
+],
+"Jean-Philippe Mateta": [
+"ST"
+],
+"Mark Flekken": [
+"GK"
+],
+"Ethan Pinnock": [
+"CB"
+],
+"Ben Mee": [
+"CB"
+],
+"Nathan Collins": [
+"CB"
+],
+"Rico Henry": [
+"LB"
+],
+"Mathias Jensen": [
+"CM"
+],
+"Christian Nørgaard": [
+"CDM"
+],
+"Bryan Mbeumo": [
+"RW"
+],
+"Yoane Wissa": [
+"ST",
+"LW"
+],
+"Ivan Toney": [
+"ST"
+],
+"Jordan Pickford": [
+"GK"
+],
+"James Tarkowski": [
+"CB"
+],
+"Jarrad Branthwaite": [
+"CB"
+],
+"Vitaliy Mykolenko": [
+"LB"
+],
+"Ashley Young": [
+"RB",
+"LB"
+],
+"Amadou Onana": [
+"CDM"
+],
+"Idrissa Gueye": [
+"CDM"
+],
+"Abdoulaye Doucouré": [
+"CM"
+],
+"Dwight McNeil": [
+"LW",
+"LM"
+],
+"Jack Harrison": [
+"RW",
+"LW"
+],
+"Dominic Calvert-Lewin": [
+"ST"
+],
+"Neto": [
+"GK"
+],
+"Illia Zabarnyi": [
+"CB"
+],
+"Marcos Senesi": [
+"CB"
+],
+"Milos Kerkez": [
+"LB"
+],
+"Adam Smith": [
+"RB"
+],
+"Lewis Cook": [
+"CDM",
+"CM"
+],
+"Ryan Christie": [
+"CM"
+],
+"Justin Kluivert": [
+"LW"
+],
+"Antoine Semenyo": [
+"RW",
+"ST"
+],
+"Marcus Tavernier": [
+"LM",
+"CM"
+],
+"Dominic Solanke": [
+"ST"
+],
+"Matt Turner": [
+"GK"
+],
+"Murillo": [
+"CB"
+],
+"Moussa Niakhaté": [
+"CB"
+],
+"Ola Aina": [
+"RB",
+"LB"
+],
+"Morgan Gibbs-White": [
+"CAM"
+],
+"Danilo Oliveira": [
+"CM"
+],
+"Anthony Elanga": [
+"RW"
+],
+"Callum Hudson-Odoi": [
+"LW"
+],
+"Taiwo Awoniyi": [
+"ST"
+],
+"Chris Wood": [
+"ST"
+],
+"Thibaut Courtois": [
+"GK"
+],
+"Kepa Arrizabalaga": [
+"GK"
+],
+"Andriy Lunin": [
+"GK"
+],
+"Dani Carvajal": [
+"RB"
+],
+"Antonio Rüdiger": [
+"CB"
+],
+"Éder Militão": [
+"CB"
+],
+"David Alaba": [
+"CB",
+"LB"
+],
+"Nacho": [
+"CB"
+],
+"Ferland Mendy": [
+"LB"
+],
+"Fran García": [
+"LB"
+],
+"Aurélien Tchouaméni": [
+"CDM"
+],
+"Eduardo Camavinga": [
+"CM",
+"LB"
+],
+"Federico Valverde": [
+"CM",
+"RM"
+],
+"Toni Kroos": [
+"CM"
+],
+"Luka Modrić": [
+"CM"
+],
+"Jude Bellingham": [
+"CAM",
+"CM"
+],
+"Vinícius Júnior": [
+"LW"
+],
+"Rodrygo": [
+"RW",
+"LW"
+],
+"Joselu": [
+"ST"
+],
+"Brahim Díaz": [
+"CAM"
+],
+"Arda Güler": [
+"CAM"
+],
+"Marc-André ter Stegen": [
+"GK"
+],
+"Jules Koundé": [
+"RB",
+"CB"
+],
+"Ronald Araújo": [
+"CB"
+],
+"Andreas Christensen": [
+"CB",
+"CDM"
+],
+"Íñigo Martínez": [
+"CB"
+],
+"Alejandro Balde": [
+"LB"
+],
+"João Cancelo": [
+"RB",
+"LB"
+],
+"Frenkie de Jong": [
+"CM"
+],
+"Pedri": [
+"CM"
+],
+"Gavi": [
+"CM"
+],
+"İlkay Gündoğan": [
+"CM"
+],
+"Fermín López": [
+"CAM"
+],
+"Robert Lewandowski": [
+"ST"
+],
+"Raphinha": [
+"RW"
+],
+"João Félix": [
+"LW",
+"ST"
+],
+"Ferran Torres": [
+"LW"
+],
+"Lamine Yamal": [
+"RW"
+],
+"Jan Oblak": [
+"GK"
+],
+"José María Giménez": [
+"CB"
+],
+"Axel Witsel": [
+"CB",
+"CDM"
+],
+"Stefan Savić": [
+"CB"
+],
+"Mario Hermoso": [
+"CB"
+],
+"Nahuel Molina": [
+"RB"
+],
+"Reinildo": [
+"LB"
+],
+"Samuel Lino": [
+"LM",
+"LW"
+],
+"Koke": [
+"CM"
+],
+"Rodrigo De Paul": [
+"CM"
+],
+"Marcos Llorente": [
+"RM",
+"CM"
+],
+"Pablo Barrios": [
+"CM"
+],
+"Antoine Griezmann": [
+"ST",
+"CAM"
+],
+"Álvaro Morata": [
+"ST"
+],
+"Memphis Depay": [
+"ST"
+],
+"Ángel Correa": [
+"ST"
+],
+"Álex Remiro": [
+"GK"
+],
+"Robin Le Normand": [
+"CB"
+],
+"Hamari Traoré": [
+"RB"
+],
+"Martín Zubimendi": [
+"CDM"
+],
+"Mikel Merino": [
+"CM"
+],
+"Brais Méndez": [
+"CAM"
+],
+"Takefusa Kubo": [
+"RW"
+],
+"Mikel Oyarzabal": [
+"ST",
+"LW"
+],
+"Unai Simón": [
+"GK"
+],
+"Óscar de Marcos": [
+"RB"
+],
+"Dani Vivian": [
+"CB"
+],
+"Yeray Álvarez": [
+"CB"
+],
+"Oihan Sancet": [
+"CAM"
+],
+"Iñaki Williams": [
+"RW",
+"ST"
+],
+"Nico Williams": [
+"LW"
+],
+"Álex Berenguer": [
+"LW"
+],
+"Paulo Gazzaniga": [
+"GK"
+],
+"Daley Blind": [
+"CB",
+"LB"
+],
+"Yan Couto": [
+"RB"
+],
+"Aleix García": [
+"CM"
+],
+"Savinho": [
+"RW"
+],
+"Viktor Tsygankov": [
+"RW"
+],
+"Artem Dovbyk": [
+"ST"
+],
+"Rui Silva": [
+"GK"
+],
+"Héctor Bellerín": [
+"RB"
+],
+"Germán Pezzella": [
+"CB"
+],
+"Isco": [
+"CAM"
+],
+"Nabil Fekir": [
+"CAM"
+],
+"Willian José": [
+"ST"
+],
+"Raúl Albiol": [
+"CB"
+],
+"Dani Parejo": [
+"CM"
+],
+"Gerard Moreno": [
+"ST"
+],
+"Alexander Sørloth": [
+"ST"
+],
+"Jesús Navas": [
+"RB"
+],
+"Sergio Ramos": [
+"CB"
+],
+"Loïc Badé": [
+"CB"
+],
+"Marcos Acuña": [
+"LB"
+],
+"Ivan Rakitić": [
+"CM"
+],
+"Lucas Ocampos": [
+"RW"
+],
+"Youssef En-Nesyri": [
+"ST"
+],
+"Yann Sommer": [
+"GK"
+],
+"Alessandro Bastoni": [
+"CB"
+],
+"Francesco Acerbi": [
+"CB"
+],
+"Benjamin Pavard": [
+"CB",
+"RB"
+],
+"Stefan de Vrij": [
+"CB"
+],
+"Matteo Darmian": [
+"RB",
+"CB"
+],
+"Federico Dimarco": [
+"LB",
+"LM"
+],
+"Denzel Dumfries": [
+"RB",
+"RM"
+],
+"Nicolò Barella": [
+"CM"
+],
+"Hakan Çalhanoğlu": [
+"CDM",
+"CM"
+],
+"Henrikh Mkhitaryan": [
+"CM"
+],
+"Davide Frattesi": [
+"CM"
+],
+"Lautaro Martínez": [
+"ST"
+],
+"Marcus Thuram": [
+"ST"
+],
+"Marko Arnautović": [
+"ST"
+],
+"Mike Maignan": [
+"GK"
+],
+"Theo Hernández": [
+"LB"
+],
+"Fikayo Tomori": [
+"CB"
+],
+"Malick Thiaw": [
+"CB"
+],
+"Simon Kjær": [
+"CB"
+],
+"Davide Calabria": [
+"RB"
+],
+"Ismaël Bennacer": [
+"CDM"
+],
+"Tijjani Reijnders": [
+"CM"
+],
+"Ruben Loftus-Cheek": [
+"CM"
+],
+"Yunus Musah": [
+"CM"
+],
+"Christian Pulisic": [
+"RW"
+],
+"Rafael Leão": [
+"LW"
+],
+"Samuel Chukwueze": [
+"RW"
+],
+"Olivier Giroud": [
+"ST"
+],
+"Noah Okafor": [
+"ST",
+"LW"
+],
+"Wojciech Szczęsny": [
+"GK"
+],
+"Gleison Bremer": [
+"CB"
+],
+"Federico Gatti": [
+"CB"
+],
+"Danilo": [
+"CB",
+"RB"
+],
+"Alex Sandro": [
+"LB",
+"CB"
+],
+"Andrea Cambiaso": [
+"RB",
+"LB"
+],
+"Manuel Locatelli": [
+"CDM"
+],
+"Adrien Rabiot": [
+"CM"
+],
+"Weston McKennie": [
+"CM"
+],
+"Filip Kostić": [
+"LM"
+],
+"Timothy Weah": [
+"RM",
+"RW"
+],
+"Federico Chiesa": [
+"LW",
+"RW"
+],
+"Kenan Yıldız": [
+"LW"
+],
+"Dušan Vlahović": [
+"ST"
+],
+"Arkadiusz Milik": [
+"ST"
+],
+"Alex Meret": [
+"GK"
+],
+"Giovanni Di Lorenzo": [
+"RB"
+],
+"Amir Rrahmani": [
+"CB"
+],
+"Natan": [
+"CB"
+],
+"Juan Jesus": [
+"CB"
+],
+"Mathías Olivera": [
+"LB"
+],
+"Mário Rui": [
+"LB"
+],
+"Stanislav Lobotka": [
+"CDM"
+],
+"André-Frank Zambo Anguissa": [
+"CM"
+],
+"Piotr Zieliński": [
+"CM"
+],
+"Jens Cajuste": [
+"CM"
+],
+"Khvicha Kvaratskhelia": [
+"LW"
+],
+"Matteo Politano": [
+"RW"
+],
+"Victor Osimhen": [
+"ST"
+],
+"Giacomo Raspadori": [
+"ST"
+],
+"Giovanni Simeone": [
+"ST"
+],
+"Rui Patrício": [
+"GK"
+],
+"Gianluca Mancini": [
+"CB"
+],
+"Chris Smalling": [
+"CB"
+],
+"Evan Ndicka": [
+"CB"
+],
+"Rick Karsdorp": [
+"RB"
+],
+"Leonardo Spinazzola": [
+"LB",
+"LM"
+],
+"Leandro Paredes": [
+"CDM"
+],
+"Bryan Cristante": [
+"CDM",
+"CM"
+],
+"Edoardo Bove": [
+"CM"
+],
+"Renato Sanches": [
+"CM"
+],
+"Lorenzo Pellegrini": [
+"CAM",
+"CM"
+],
+"Paulo Dybala": [
+"CAM",
+"ST"
+],
+"Stephan El Shaarawy": [
+"LW"
+],
+"Romelu Lukaku": [
+"ST"
+],
+"Ivan Provedel": [
+"GK"
+],
+"Alessio Romagnoli": [
+"CB"
+],
+"Nicolò Casale": [
+"CB"
+],
+"Manuel Lazzari": [
+"RB"
+],
+"Adam Marušić": [
+"RB",
+"LB"
+],
+"Luis Alberto": [
+"CAM",
+"CM"
+],
+"Mattéo Guendouzi": [
+"CM"
+],
+"Nicolò Rovella": [
+"CDM"
+],
+"Daichi Kamada": [
+"CAM"
+],
+"Felipe Anderson": [
+"RW"
+],
+"Mattia Zaccagni": [
+"LW"
+],
+"Ciro Immobile": [
+"ST"
+],
+"Taty Castellanos": [
+"ST"
+],
+"Juan Musso": [
+"GK"
+],
+"Marco Carnesecchi": [
+"GK"
+],
+"Giorgio Scalvini": [
+"CB"
+],
+"Berat Djimsiti": [
+"CB"
+],
+"Sead Kolašinac": [
+"CB",
+"LB"
+],
+"Isak Hien": [
+"CB"
+],
+"Davide Zappacosta": [
+"RM",
+"RB"
+],
+"Matteo Ruggeri": [
+"LM",
+"LB"
+],
+"Teun Koopmeiners": [
+"CM",
+"CAM"
+],
+"Marten de Roon": [
+"CDM"
+],
+"Éderson": [
+"CM"
+],
+"Ademola Lookman": [
+"LW"
+],
+"Charles De Ketelaere": [
+"CAM",
+"ST"
+],
+"Gianluca Scamacca": [
+"ST"
+],
+"Pietro Terracciano": [
+"GK"
+],
+"Nikola Milenković": [
+"CB"
+],
+"Lucas Martínez Quarta": [
+"CB"
+],
+"Dodô": [
+"RB"
+],
+"Michael Kayode": [
+"RB"
+],
+"Cristiano Biraghi": [
+"LB"
+],
+"Arthur Melo": [
+"CM"
+],
+"Giacomo Bonaventura": [
+"CM"
+],
+"Rolando Mandragora": [
+"CM"
+],
+"Nicolás González": [
+"LW",
+"RW"
+],
+"M'Bala Nzola": [
+"ST"
+],
+"Lucas Beltrán": [
+"ST"
+],
+"Łukasz Skorupski": [
+"GK"
+],
+"Riccardo Calafiori": [
+"CB",
+"LB"
+],
+"Sam Beukema": [
+"CB"
+],
+"Stefan Posch": [
+"RB"
+],
+"Remo Freuler": [
+"CM"
+],
+"Lewis Ferguson": [
+"CM"
+],
+"Riccardo Orsolini": [
+"RW"
+],
+"Alexis Saelemaekers": [
+"RW"
+],
+"Dan Ndoye": [
+"LW"
+],
+"Joshua Zirkzee": [
+"ST"
+],
+"Manuel Neuer": [
+"GK"
+],
+"Sven Ulreich": [
+"GK"
+],
+"Kim Min-jae": [
+"CB"
+],
+"Dayot Upamecano": [
+"CB"
+],
+"Matthijs de Ligt": [
+"CB"
+],
+"Alphonso Davies": [
+"LB"
+],
+"Noussair Mazraoui": [
+"RB"
+],
+"Raphaël Guerreiro": [
+"LB",
+"CM"
+],
+"Joshua Kimmich": [
+"CDM",
+"RB"
+],
+"Leon Goretzka": [
+"CM"
+],
+"Konrad Laimer": [
+"CM"
+],
+"Jamal Musiala": [
+"CAM"
+],
+"Thomas Müller": [
+"CAM",
+"ST"
+],
+"Leroy Sané": [
+"RW"
+],
+"Kingsley Coman": [
+"LW"
+],
+"Serge Gnabry": [
+"RW",
+"LW"
+],
+"Harry Kane": [
+"ST"
+],
+"Mathys Tel": [
+"ST"
+],
+"Eric Maxim Choupo-Moting": [
+"ST"
+],
+"Gregor Kobel": [
+"GK"
+],
+"Mats Hummels": [
+"CB"
+],
+"Nico Schlotterbeck": [
+"CB"
+],
+"Niklas Süle": [
+"CB"
+],
+"Julian Ryerson": [
+"RB"
+],
+"Marius Wolf": [
+"RB"
+],
+"Ramy Bensebaini": [
+"LB"
+],
+"Emre Can": [
+"CDM"
+],
+"Marcel Sabitzer": [
+"CM"
+],
+"Salih Özcan": [
+"CM"
+],
+"Julian Brandt": [
+"CAM"
+],
+"Marco Reus": [
+"CAM"
+],
+"Karim Adeyemi": [
+"LW"
+],
+"Jamie Bynoe-Gittens": [
+"LW"
+],
+"Donyell Malen": [
+"RW"
+],
+"Niclas Füllkrug": [
+"ST"
+],
+"Sébastien Haller": [
+"ST"
+],
+"Péter Gulácsi": [
+"GK"
+],
+"Willi Orbán": [
+"CB"
+],
+"Castello Lukeba": [
+"CB"
+],
+"Mohamed Simakan": [
+"CB"
+],
+"David Raum": [
+"LB"
+],
+"Benjamin Henrichs": [
+"RB"
+],
+"Xaver Schlager": [
+"CM"
+],
+"Amadou Haidara": [
+"CM"
+],
+"Kevin Kampl": [
+"CM"
+],
+"Xavi Simons": [
+"CAM"
+],
+"Dani Olmo": [
+"CAM"
+],
+"Christoph Baumgartner": [
+"CAM"
+],
+"Loïs Openda": [
+"ST"
+],
+"Benjamin Šeško": [
+"ST"
+],
+"Yussuf Poulsen": [
+"ST"
+],
+"Lukáš Hrádecký": [
+"GK"
+],
+"Jonathan Tah": [
+"CB"
+],
+"Edmond Tapsoba": [
+"CB"
+],
+"Piero Hincapié": [
+"CB"
+],
+"Odilon Kossounou": [
+"CB"
+],
+"Josip Stanišić": [
+"RB"
+],
+"Jeremie Frimpong": [
+"RM",
+"RB"
+],
+"Álex Grimaldo": [
+"LM",
+"LB"
+],
+"Granit Xhaka": [
+"CM"
+],
+"Exequiel Palacios": [
+"CM"
+],
+"Robert Andrich": [
+"CDM"
+],
+"Florian Wirtz": [
+"CAM"
+],
+"Jonas Hofmann": [
+"CAM",
+"RM"
+],
+"Amine Adli": [
+"CAM"
+],
+"Victor Boniface": [
+"ST"
+],
+"Patrik Schick": [
+"ST"
+],
+"Alexander Nübel": [
+"GK"
+],
+"Waldemar Anton": [
+"CB"
+],
+"Maximilian Mittelstädt": [
+"LB"
+],
+"Atakan Karazor": [
+"CDM"
+],
+"Angelo Stiller": [
+"CM"
+],
+"Enzo Millot": [
+"CAM"
+],
+"Chris Führich": [
+"LW"
+],
+"Deniz Undav": [
+"ST"
+],
+"Serhou Guirassy": [
+"ST"
+],
+"Kevin Trapp": [
+"GK"
+],
+"Tuta": [
+"CB"
+],
+"Robin Koch": [
+"CB"
+],
+"Hugo Larsson": [
+"CM"
+],
+"Mario Götze": [
+"CAM"
+],
+"Omar Marmoush": [
+"ST"
+],
+"Gianluigi Donnarumma": [
+"GK"
+],
+"Achraf Hakimi": [
+"RB"
+],
+"Marquinhos": [
+"CB"
+],
+"Milan Škriniar": [
+"CB"
+],
+"Lucas Hernández": [
+"CB",
+"LB"
+],
+"Nuno Mendes": [
+"LB"
+],
+"Danilo Pereira": [
+"CDM",
+"CB"
+],
+"Manuel Ugarte": [
+"CDM"
+],
+"Vitinha": [
+"CM"
+],
+"Warren Zaïre-Emery": [
+"CM"
+],
+"Fabián Ruiz": [
+"CM"
+],
+"Lee Kang-in": [
+"CAM",
+"RW"
+],
+"Ousmane Dembélé": [
+"RW"
+],
+"Marco Asensio": [
+"RW"
+],
+"Bradley Barcola": [
+"LW"
+],
+"Kylian Mbappé": [
+"ST",
+"LW"
+],
+"Randal Kolo Muani": [
+"ST"
+],
+"Gonçalo Ramos": [
+"ST"
+],
+"Pau López": [
+"GK"
+],
+"Jonathan Clauss": [
+"RB"
+],
+"Chancel Mbemba": [
+"CB"
+],
+"Leonardo Balerdi": [
+"CB"
+],
+"Geoffrey Kondogbia": [
+"CDM"
+],
+"Valentin Rongier": [
+"CM"
+],
+"Jordan Veretout": [
+"CM"
+],
+"Amine Harit": [
+"CAM"
+],
+"Iliman Ndiaye": [
+"LW"
+],
+"Ismaïla Sarr": [
+"RW"
+],
+"Pierre-Emerick Aubameyang": [
+"ST"
+],
+"Philipp Köhn": [
+"GK"
+],
+"Wilfried Singo": [
+"RB"
+],
+"Mohammed Salisu": [
+"CB"
+],
+"Guillermo Maripán": [
+"CB"
+],
+"Caio Henrique": [
+"LB"
+],
+"Youssouf Fofana": [
+"CDM",
+"CM"
+],
+"Denis Zakaria": [
+"CM"
+],
+"Lamine Camara": [
+"CM"
+],
+"Aleksandr Golovin": [
+"CAM"
+],
+"Takumi Minamino": [
+"CAM"
+],
+"Maghnes Akliouche": [
+"RW"
+],
+"Wissam Ben Yedder": [
+"ST"
+],
+"Breel Embolo": [
+"ST"
+],
+"Folarin Balogun": [
+"ST"
+],
+"Brice Samba": [
+"GK"
+],
+"Kevin Danso": [
+"CB"
+],
+"Jonathan Gradit": [
+"CB"
+],
+"Przemysław Frankowski": [
+"RM"
+],
+"Adrien Thomasson": [
+"CAM"
+],
+"Florian Sotoca": [
+"ST"
+],
+"Elye Wahi": [
+"ST"
+],
+"Lucas Chevalier": [
+"GK"
+],
+"Bafodé Diakité": [
+"CB"
+],
+"Alexsandro": [
+"CB"
+],
+"Gabriel Gudmundsson": [
+"LB"
+],
+"Benjamin André": [
+"CDM"
+],
+"Angel Gomes": [
+"CM"
+],
+"Rémy Cabella": [
+"CAM"
+],
+"Edon Zhegrova": [
+"RW"
+],
+"Jonathan David": [
+"ST"
+],
+"Anthony Lopes": [
+"GK"
+],
+"Dejan Lovren": [
+"CB"
+],
+"Nicolás Tagliafico": [
+"LB"
+],
+"Corentin Tolisso": [
+"CM"
+],
+"Rayan Cherki": [
+"CAM"
+],
+"Ernest Nuamah": [
+"RW"
+],
+"Alexandre Lacazette": [
+"ST"
+],
+"David Ospina": [
+"GK"
+],
+"Aymeric Laporte": [
+"CB"
+],
+"Alex Telles": [
+"LB"
+],
+"Marcelo Brozović": [
+"CDM"
+],
+"Seko Fofana": [
+"CM"
+],
+"Otávio": [
+"CAM"
+],
+"Talisca": [
+"CAM"
+],
+"Sadio Mané": [
+"LW"
+],
+"Cristiano Ronaldo": [
+"ST"
+],
+"Yassine Bounou": [
+"GK"
+],
+"Kalidou Koulibaly": [
+"CB"
+],
+"Ali Al-Bulaihi": [
+"CB"
+],
+"Rúben Neves": [
+"CM",
+"CDM"
+],
+"Sergej Milinković-Savić": [
+"CM"
+],
+"Mohamed Kanno": [
+"CM"
+],
+"Malcom": [
+"RW"
+],
+"Salem Al-Dawsari": [
+"LW"
+],
+"Neymar Jr": [
+"LW"
+],
+"Aleksandar Mitrović": [
+"ST"
+],
+"Fabinho": [
+"CDM"
+],
+"N'Golo Kanté": [
+"CM"
+],
+"Igor Coronado": [
+"CAM"
+],
+"Jota": [
+"LW"
+],
+"Romarinho": [
+"LW"
+],
+"Karim Benzema": [
+"ST"
+],
+"Abderrazak Hamdallah": [
+"ST"
+],
+"Édouard Mendy": [
+"GK"
+],
+"Merih Demiral": [
+"CB"
+],
+"Roger Ibañez": [
+"CB"
+],
+"Franck Kessié": [
+"CM"
+],
+"Riyad Mahrez": [
+"RW"
+],
+"Allan Saint-Maximin": [
+"LW"
+],
+"Roberto Firmino": [
+"ST"
+],
+"Jack Hendry": [
+"CB"
+],
+"Jordan Henderson": [
+"CM"
+],
+"Georginio Wijnaldum": [
+"CM"
+],
+"Moussa Dembélé": [
+"ST"
+],
+"Anatoliy Trubin": [
+"GK"
+],
+"Nicolás Otamendi": [
+"CB"
+],
+"António Silva": [
+"CB"
+],
+"Alexander Bah": [
+"RB"
+],
+"Fredrik Aursnes": [
+"CM",
+"LB"
+],
+"João Neves": [
+"CM"
+],
+"Orkun Kökçü": [
+"CM"
+],
+"Rafa Silva": [
+"CAM"
+],
+"Ángel Di María": [
+"RW"
+],
+"David Neres": [
+"RW"
+],
+"Petar Musa": [
+"ST"
+],
+"Arthur Cabral": [
+"ST"
+],
+"Diogo Costa": [
+"GK"
+],
+"Pepe": [
+"CB"
+],
+"Otávio Ataíde": [
+"CB"
+],
+"João Mário": [
+"RB"
+],
+"Wendell": [
+"LB"
+],
+"Alan Varela": [
+"CDM"
+],
+"Stephen Eustáquio": [
+"CM"
+],
+"Pepê": [
+"RW"
+],
+"Francisco Conceição": [
+"RW"
+],
+"Galeno": [
+"LW"
+],
+"Mehdi Taremi": [
+"ST"
+],
+"Evanilson": [
+"ST"
+],
+"Antonio Adán": [
+"GK"
+],
+"Gonçalo Inácio": [
+"CB"
+],
+"Ousmane Diomande": [
+"CB"
+],
+"Sebastián Coates": [
+"CB"
+],
+"Nuno Santos": [
+"LM"
+],
+"Geny Catamo": [
+"RM"
+],
+"Morten Hjulmand": [
+"CDM"
+],
+"Hidemasa Morita": [
+"CM"
+],
+"Pedro Gonçalves": [
+"CAM"
+],
+"Francisco Trincão": [
+"RW"
+],
+"Marcus Edwards": [
+"RW"
+],
+"Viktor Gyökeres": [
+"ST"
+],
+"Paulinho": [
+"ST"
+],
+"Drake Callender": [
+"GK"
+],
+"Jordi Alba": [
+"LB"
+],
+"Sergio Busquets": [
+"CDM"
+],
+"Robert Taylor": [
+"LW"
+],
+"Lionel Messi": [
+"RW",
+"CAM",
+"ST"
+],
+"Leny Yoro": [
+"CB"
+],
+"Kobbie Mainoo": [
+"CM"
+],
+"Amad Diallo": [
+"RW"
+],
+"Kiernan Dewsbury-Hall": [
+"CM"
+],
+"Jadon Sancho": [
+"LW"
+],
+"Filip Jørgensen": [
+"GK"
+],
+"Tosin Adarabioyo": [
+"CB"
+],
+"Wesley Fofana": [
+"CB"
+],
+"Malo Gusto": [
+"RB"
+],
+"Archie Gray": [
+"CM"
+],
+"Lucas Bergvall": [
+"CM"
+],
+"Timo Werner": [
+"LW"
+],
+"Radu Drăgușin": [
+"CB"
+],
+"Wilson Odobert": [
+"LW"
+],
+"Lloyd Kelly": [
+"CB"
+],
+"Ian Maatsen": [
+"LB"
+],
+"Ross Barkley": [
+"CM"
+],
+"Morgan Rogers": [
+"CAM"
+],
+"Georginio Rutter": [
+"CAM"
+],
+"Yankuba Minteh": [
+"RW"
+],
+"Matt O'Riley": [
+"CM"
+],
+"Mats Wieffer": [
+"CDM"
+],
+"Ferdi Kadıoğlu": [
+"LB"
+],
+"Jan Paul van Hecke": [
+"CB"
+],
+"Jean-Clair Todibo": [
+"CB"
+],
+"Crysencio Summerville": [
+"LW"
+],
+"Guido Rodríguez": [
+"CDM"
+],
+"Carlos Soler": [
+"CM"
+],
+"Jørgen Strand Larsen": [
+"ST"
+],
+"André": [
+"CDM"
+],
+"Santiago Bueno": [
+"CB"
+],
+"Yerson Mosquera": [
+"CB"
+],
+"Jean-Ricner Bellegarde": [
+"CAM"
+],
+"Sander Berge": [
+"CDM"
+],
+"Adama Traoré": [
+"RW"
+],
+"Reiss Nelson": [
+"RW"
+],
+"Dean Henderson": [
+"GK"
+],
+"Daniel Muñoz": [
+"RB"
+],
+"Adam Wharton": [
+"CM"
+],
+"Maxence Lacroix": [
+"CB"
+],
+"Chris Richards": [
+"CB"
+],
+"Igor Thiago": [
+"ST"
+],
+"Fábio Carvalho": [
+"CAM"
+],
+"Kevin Schade": [
+"LW"
+],
+"Orel Mangala": [
+"CDM"
+],
+"Jake O'Brien": [
+"CB"
+],
+"Jesper Lindstrøm": [
+"CAM"
+],
+"Beto": [
+"ST"
+],
+"Dean Huijsen": [
+"CB"
+],
+"Tyler Adams": [
+"CDM"
+],
+"Dango Ouattara": [
+"RW"
+],
+"Matz Sels": [
+"GK"
+],
+"Elliot Anderson": [
+"CM"
+],
+"Ryan Yates": [
+"CDM"
+],
+"Neco Williams": [
+"RB"
+],
+"Endrick": [
+"ST"
+],
+"Lucas Vázquez": [
+"RB"
+],
+"Pau Cubarsí": [
+"CB"
+],
+"Marc Casadó": [
+"CDM"
+],
+"Iñaki Peña": [
+"GK"
+],
+"Clément Lenglet": [
+"CB"
+],
+"Giuliano Simeone": [
+"RW"
+],
+"Sergio Gómez": [
+"LB"
+],
+"Luka Sučić": [
+"CM"
+],
+"Orri Óskarsson": [
+"ST"
+],
+"Igor Zubeldia": [
+"CB"
+],
+"Arnaut Danjuma": [
+"LW"
+],
+"Donny van de Beek": [
+"CM"
+],
+"Miguel Gutiérrez": [
+"LB"
+],
+"Ladislav Krejčí": [
+"CB"
+],
+"Yáser Asprilla": [
+"RW"
+],
+"Oriol Romeu": [
+"CDM"
+],
+"Giovani Lo Celso": [
+"CAM"
+],
+"Vitor Roque": [
+"ST"
+],
+"Johnny Cardoso": [
+"CDM"
+],
+"Abde Ezzalzouli": [
+"LW"
+],
+"Ayoze Pérez": [
+"ST"
+],
+"Thierno Barry": [
+"ST"
+],
+"Álex Baena": [
+"CAM"
+],
+"Dodi Lukébakio": [
+"RW"
+],
+"Saúl Ñíguez": [
+"CM"
+],
+"Josep Martínez": [
+"GK"
+],
+"Yann Bisseck": [
+"CB"
+],
+"Strahinja Pavlović": [
+"CB"
+],
+"Tammy Abraham": [
+"ST"
+],
+"Michele Di Gregorio": [
+"GK"
+],
+"Khéphren Thuram": [
+"CM"
+],
+"Pierre Kalulu": [
+"CB"
+],
+"Alessandro Buongiorno": [
+"CB"
+],
+"Scott McTominay": [
+"CM"
+],
+"Mile Svilar": [
+"GK"
+],
+"Matías Soulé": [
+"RW"
+],
+"Enzo Le Fée": [
+"CM"
+],
+"Manu Koné": [
+"CM"
+],
+"Angeliño": [
+"LB"
+],
+"Zeki Çelik": [
+"RB"
+],
+"Boulaye Dia": [
+"ST"
+],
+"Gustav Isaksen": [
+"RW"
+],
+"Tijjani Noslin": [
+"ST"
+],
+"Nuno Tavares": [
+"LB"
+],
+"Mario Gila": [
+"CB"
+],
+"Mateo Retegui": [
+"ST"
+],
+"Raoul Bellanova": [
+"RB"
+],
+"Mario Pašalić": [
+"CM"
+],
+"David de Gea": [
+"GK"
+],
+"Moise Kean": [
+"ST"
+],
+"Albert Guðmundsson": [
+"CAM"
+],
+"Danilo Cataldi": [
+"CDM"
+],
+"Robin Gosens": [
+"LB"
+],
+"Andrea Colpani": [
+"CAM"
+],
+"Santiago Castro": [
+"ST"
+],
+"Thijs Dallinga": [
+"ST"
+],
+"Jhon Lucumí": [
+"CB"
+],
+"Juan Miranda": [
+"LB"
+],
+"Jens Odgaard": [
+"CAM"
+],
+"Hiroki Itō": [
+"CB"
+],
+"Sacha Boey": [
+"RB"
+],
+"Aleksandar Pavlović": [
+"CDM"
+],
+"Maximilian Beier": [
+"ST"
+],
+"Felix Nmecha": [
+"CM"
+],
+"Antonio Nusa": [
+"LW"
+],
+"Lutsharel Geertruida": [
+"RB"
+],
+"Martin Terrier": [
+"LW"
+],
+"Nordi Mukiele": [
+"CB"
+],
+"Ermedin Demirović": [
+"ST"
+],
+"Jeff Chabot": [
+"CB"
+],
+"Nick Woltemade": [
+"ST"
+],
+"Jamie Leweling": [
+"RW"
+],
+"Hugo Ekitiké": [
+"ST"
+],
+"Arthur Theate": [
+"CB"
+],
+"Rasmus Kristensen": [
+"RB"
+],
+"Désiré Doué": [
+"LW"
+],
+"Willian Pacho": [
+"CB"
+],
+"Lucas Beraldo": [
+"CB"
+],
+"Geronimo Rulli": [
+"GK"
+],
+"Mason Greenwood": [
+"RW"
+],
+"Luis Henrique": [
+"RW"
+],
+"Derek Cornelius": [
+"CB"
+],
+"Jonathan Rowe": [
+"LW"
+],
+"Eliesse Ben Seghir": [
+"LW"
+],
+"Vanderson": [
+"RB"
+],
+"Wesley Saïd": [
+"ST"
+],
+"Facundo Medina": [
+"CB"
+],
+"Ethan Mbappé": [
+"CM"
+],
+"Hákon Arnar Haraldsson": [
+"CAM"
+],
+"Georges Mikautadze": [
+"ST"
+],
+"Malick Fofana": [
+"LW"
+],
+"Nemanja Matić": [
+"CDM"
+],
+"Lucas Perri": [
+"GK"
+],
+"Bento": [
+"GK"
+],
+"Marcos Leonardo": [
+"ST"
+],
+"Renan Lodi": [
+"LB"
+],
+"Steven Bergwijn": [
+"LW"
+],
+"Houssem Aouar": [
+"CM"
+],
+"Predrag Rajković": [
+"GK"
+],
+"Gabri Veiga": [
+"CM"
+],
+"Vangelis Pavlidis": [
+"ST"
+],
+"Kerem Aktürkoğlu": [
+"LW"
+],
+"Álvaro Carreras": [
+"LB"
+],
+"Florentino Luís": [
+"CDM"
+],
+"Samu Omorodion": [
+"ST"
+],
+"Nehuén Pérez": [
+"CB"
+],
+"Nico González": [
+"CDM"
+],
+"Franco Israel": [
+"GK"
+],
+"Zeno Debast": [
+"CB"
+],
+"Maxi Araújo": [
+"LM"
+],
+"Luis Suárez": [
+"ST"
+],
+"Cristhian Mosquera": [
+"CB"
+],
+"Myles Lewis-Skelly": [
+"LB"
+],
+"Ethan Nwaneri": [
+"CAM"
+],
+"Abdukodir Khusanov": [
+"CB"
+],
+"James Trafford": [
+"GK"
+],
+"Giorgi Mamardashvili": [
+"GK"
+],
+"Senne Lammens": [
+"GK"
+],
+"Patrick Dorgu": [
+"LB"
+],
+"Liam Delap": [
+"ST"
+],
+"Estêvão": [
+"RW"
+],
+"Jorrel Hato": [
+"LB"
+],
+"Trevoh Chalobah": [
+"CB"
+],
+"Djed Spence": [
+"LB"
+],
+"Evann Guessand": [
+"ST"
+],
+"Diego Gómez": [
+"CM"
+],
+"Maxim De Cuyper": [
+"LB"
+],
+"Brajan Gruda": [
+"CAM"
+],
+"Mads Hermansen": [
+"GK"
+],
+"El Hadji Malick Diouf": [
+"LB"
+],
+"Kyle Walker-Peters": [
+"RB"
+],
+"Mateus Fernandes": [
+"CM"
+],
+"Jhon Arias": [
+"RW"
+],
+"Emmanuel Agbadou": [
+"CB"
+],
+"Tolu Arokodare": [
+"ST"
+],
+"Kevin": [
+"LW"
+],
+"Timothy Castagne": [
+"RB"
+],
+"Yeremy Pino": [
+"RW"
+],
+"Jefferson Lerma": [
+"CDM"
+],
+"Will Hughes": [
+"CM"
+],
+"Mikkel Damsgaard": [
+"CAM"
+],
+"Kristoffer Ajer": [
+"CB"
+],
+"Sepp van den Berg": [
+"CB"
+],
+"Tyler Dibling": [
+"RW"
+],
+"Carlos Alcaraz": [
+"CM"
+],
+"James Garner": [
+"CM"
+],
+"Đorđe Petrović": [
+"GK"
+],
+"Adrien Truffert": [
+"LB"
+],
+"Omari Hutchinson": [
+"RW"
+],
+"Igor Jesus": [
+"ST"
+],
+"James McAtee": [
+"CAM"
+],
+"Nicolò Savona": [
+"RB"
+],
+"Arnaud Kalimuendo": [
+"ST"
+],
+"Franco Mastantuono": [
+"RW"
+],
+"Gonzalo García": [
+"ST"
+],
+"Joan García": [
+"GK"
+],
+"Eric García": [
+"CB"
+],
+"Thiago Almada": [
+"CAM"
+],
+"Dávid Hancko": [
+"CB"
+],
+"Marc Pubill": [
+"RB"
+],
+"Gonçalo Guedes": [
+"LW"
+],
+"Thomas Lemar": [
+"CAM"
+],
+"Vladyslav Vanat": [
+"ST"
+],
+"Azzedine Ounahi": [
+"CM"
+],
+"Cucho Hernández": [
+"ST"
+],
+"Alberto Moleiro": [
+"CAM"
+],
+"Nicolas Pépé": [
+"RW"
+],
+"Renato Veiga": [
+"CB"
+],
+"Alexis Sánchez": [
+"ST"
+],
+"César Azpilicueta": [
+"RB"
+],
+"Djibril Sow": [
+"CM"
+],
+"Rubén Vargas": [
+"LW"
+],
+"Ange-Yoan Bonny": [
+"ST"
+],
+"Petar Sučić": [
+"CM"
+],
+"Andy Diouf": [
+"CM"
+],
+"Francesco Pio Esposito": [
+"ST"
+],
+"Samuele Ricci": [
+"CDM"
+],
+"Ardon Jashari": [
+"CDM"
+],
+"Koni De Winter": [
+"CB"
+],
+"Santiago Giménez": [
+"ST"
+],
+"Vanja Milinković-Savić": [
+"GK"
+],
+"Noa Lang": [
+"LW"
+],
+"Lorenzo Lucca": [
+"ST"
+],
+"Wesley França": [
+"RB"
+],
+"Neil El Aynaoui": [
+"CM"
+],
+"Nikola Krstović": [
+"ST"
+],
+"Kamaldeen Sulemana": [
+"LW"
+],
+"Lazar Samardžić": [
+"CAM"
+],
+"Edin Džeko": [
+"ST"
+],
+"Nicolò Fagioli": [
+"CM"
+],
+"Marin Pongračić": [
+"CB"
+],
+"Roberto Piccoli": [
+"ST"
+],
+"Federico Bernardeschi": [
+"RW"
+],
+"Tom Bischof": [
+"CM"
+],
+"Jobe Bellingham": [
+"CM"
+],
+"Carney Chukwuemeka": [
+"CM"
+],
+"Daniel Svensson": [
+"LB"
+],
+"Fábio Silva": [
+"ST"
+],
+"Johan Bakayoko": [
+"RW"
+],
+"Malik Tillman": [
+"CAM"
+],
+"Jarell Quansah": [
+"CB"
+],
+"Bilal El Khannouss": [
+"CAM"
+],
+"Jonathan Burkardt": [
+"ST"
+],
+"Ritsu Dōan": [
+"RW"
+],
+"Can Uzun": [
+"CAM"
+],
+"Igor Paixão": [
+"LW"
+],
+"Amine Gouiri": [
+"ST"
+],
+"Paul Pogba": [
+"CM"
+],
+"Mika Biereth": [
+"ST"
+],
+"Florian Thauvin": [
+"RW"
+],
+"Richard Ríos": [
+"CM"
+],
+"Enzo Barrenechea": [
+"CDM"
+],
+"Georgiy Sudakov": [
+"CAM"
+],
+"Jan Bednarek": [
+"CB"
+],
+"Luuk de Jong": [
+"ST"
+],
+"Rodrigo Mora": [
+"CAM"
+],
+"Luis Javier Suárez": [
+"ST"
+],
+"Fotis Ioannidis": [
+"ST"
+]
+}
