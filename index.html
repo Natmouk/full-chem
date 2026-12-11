@@ -332,7 +332,7 @@ dialog pre{background:#000;color:#f6f4ef;padding:12px;font:15px/1.5 ui-monospace
   <h3>Modern chemistry (FIFA 23 onward)</h3>
   <p>Each player can earn up to 3 chemistry from other players in the XI, wherever they line up, who share his club, nation or league. Club gives +1, +2 and +3 at 2, 4 and 7 players. Nation gives the same at 2, 5 and 8, and league at 3, 5 and 8. The manager counts as one extra for his nation and league. Some positions are flexible: a CM slot takes CMs, CAMs and CDMs, CAM and CDM slots also take CMs, and RW and LW slots also take RMs and LMs. Players out of position earn nothing and count for nothing. Full chem is all 11 on 3, a team total of 33.</p>
   <h3>Classic chemistry (FIFA 21–22)</h3>
-  <p>Players link to the teammates they're connected to on the pitch. A link scores +2 for the same club, or +1 for the same league, plus +1 for the same nation. A player in his natural position reaches 10 when his links average 1.6 or more. With a manager bonus (M: the manager shares his nation or league) or a loyalty bonus (L), 1.0 is enough. Some positions are flexible: a CM slot takes CMs, CAMs and CDMs, CAM and CDM slots also take CMs, and RW and LW slots also take RMs and LMs, all as natural positions. New signings you add have no loyalty. Full chem is all 11 on 10.</p>
+  <p>Players link to the teammates they're connected to on the pitch. A link scores +2 for the same club, or +1 for the same league, plus +1 for the same nation. A player in his natural position reaches 10 when his links average 1.6 or more. With a manager bonus (M: the manager shares his nation or league) or a loyalty bonus (L), 1.0 is enough. Some positions are flexible: a CM slot takes CMs, CAMs and CDMs, CAM and CDM slots also take CMs, and RW and LW slots also take RMs and LMs, all as natural positions. New signings you add have no loyalty. Full chem is all 11 on 10. On the cards, three green diamonds mean 10, two amber mean in position but the links fall short, and one red means out of position.</p>
   <p>Scoring: 3 points for clearing a challenge on your first submission, 2 on the second, 1 on the third. 12 is a perfect day.</p>
   <div class="btns"><button id="howClose">Kick off</button></div>
   </div>
@@ -1456,7 +1456,8 @@ function drawPitch(xi, res, showChem, anim) {
     let num = '–', pips = '<i></i><i></i><i></i>';
     if (showChem && r) {
       if (pz.mode === 'modern') { num = r.out ? '0' : String(r.chem); const c = r.chem === 3 ? 'g' : r.chem === 2 ? 'm' : 'b'; pips = [0, 1, 2].map(k => `<i class="${k < r.chem ? c : ''}"></i>`).join(''); }
-      else { num = r.ten ? '10' : '<10'; pips = r.ten ? '<i class="g"></i><i class="g"></i><i class="g"></i>' : '<i class="b"></i><i></i><i></i>'; }
+      // classic: 3 green = 10; 2 amber = in position but links too weak; 1 red = out of position, can't reach 10
+      else { num = r.ten ? '10' : '<10'; pips = r.ten ? '<i class="g"></i><i class="g"></i><i class="g"></i>' : r.need != null ? '<i class="m"></i><i class="m"></i><i></i>' : '<i class="b"></i><i></i><i></i>'; }
     }
     let tags = '';
     if (pz.mode === 'classic') { const t = []; if (pz.mgr.nat === p.nat || pz.mgr.league === p.league) t.push('M'); if (pz.loyal.includes(p.id)) t.push('L'); if (t.length) tags = `<span class="tags">${t.map(k => `<i title="${k === 'M' ? 'Manager bonus' : 'Loyalty bonus'}">${k}</i>`).join('')}</span>`; }
