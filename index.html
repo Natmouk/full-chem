@@ -27,6 +27,21 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
+.title{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--c1) 30%,#0b0f0d),#070908 70%);transition:opacity .35s}
+.title.out{opacity:0;pointer-events:none}
+.title[hidden],.ball[hidden]{display:none}
+.title-in{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;text-align:center}
+.title .logo h1{font-size:clamp(48px,11vw,96px);padding:8px 22px}
+.title .logo i{width:22px}
+.ball{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#ddd 60%,#999);box-shadow:inset -6px -6px 0 rgba(0,0,0,.15);position:relative;animation:roll 1s linear infinite}
+.ball::after{content:'';position:absolute;inset:14px;background:#222;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+@keyframes roll{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ball{animation:none}}
+.title-status{font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8;min-height:1.3em}
+.title-seasons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:30px}
+.title-seasons span{font:800 14px "Barlow Condensed",sans-serif;letter-spacing:.05em;padding:5px 10px;background:rgba(255,255,255,.08);border-top:3px solid var(--acc)}
+.kick{min-height:52px;padding:0 34px;border:0;background:var(--acc);color:var(--onAcc);font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.kick:disabled{opacity:.35}
 .stripe{height:10px;background:var(--knit)}
 .top{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .logo{display:flex;align-items:stretch}
@@ -46,6 +61,16 @@ button{cursor:pointer}
 .st.win{color:var(--good)}.st.lose{color:var(--bad)}
 @media (max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hideS{display:none}}
 </style>
+<div class="title" id="title" hidden>
+  <div class="title-in">
+    <div class="logo"><i aria-hidden="true"></i><h1>FULL CHEM</h1><i aria-hidden="true"></i></div>
+    <div class="daily" id="titleDaily"></div>
+    <div class="ball" id="titleBall" aria-hidden="true"></div>
+    <div class="title-status" id="titleStatus" role="status">Picking today’s squads…</div>
+    <div class="title-seasons" id="titleSeasons"></div>
+    <button class="kick" id="kickBtn" disabled>Kick off</button>
+  </div>
+</div>
 <div class="stripe" aria-hidden="true"></div>
 <header class="top">
   <div class="logo"><i aria-hidden="true"></i><h1>FULL CHEM</h1><i aria-hidden="true"></i></div>
@@ -1643,15 +1668,29 @@ $('daily').textContent = `Daily chem challenge · #${dayNo}`;
 let saved = store.get('fullchem:club', null);
 if (saved && !KIT[saved] && ALIAS[saved]) { saved = ALIAS[saved]; store.set('fullchem:club', saved); }
 applyTheme(saved);
-$('feedback').textContent = 'Picking today’s squads…';
-if (saved == null) openClubs();
-setTimeout(() => {
-  const key = 'fullchem:pz:' + today;
-  PZ = store.get(key, null);
-  if (!PZ || PZ.some(p => !p || p.ids.some(id => !PLAYERS[id] || PLAYERS[id].season !== seasonOf(p)))) { PZ = dailyPuzzles(PLAYERS, today); store.set(key, PZ); }
-  $('feedback').textContent = '';
-  render();
-}, 50);
+// Today's puzzles are built once and cached. The first visit of the day shows a title screen while they're built.
+const pzKey = 'fullchem:pz:' + today;
+PZ = store.get(pzKey, null);
+const pzStale = !PZ || PZ.some(p => !p || p.ids.some(id => !PLAYERS[id] || PLAYERS[id].season !== seasonOf(p)));
+const afterTitle = () => { if (saved == null) openClubs(); };
+if (!pzStale) { render(); afterTitle(); }
+else {
+  const title = $('title'), t0 = Date.now();
+  $('titleDaily').textContent = `Daily chem challenge · #${dayNo}`;
+  title.hidden = false;
+  setTimeout(() => {
+    PZ = dailyPuzzles(PLAYERS, today); store.set(pzKey, PZ);
+    render();
+    // keep the title up for at least a moment so it doesn't just flash
+    setTimeout(() => {
+      $('titleBall').hidden = true;
+      $('titleStatus').textContent = 'Today’s seasons';
+      $('titleSeasons').innerHTML = PZ.map(p => p ? `<span>${esc(seasonOf(p))}</span>` : '').join('');
+      const kick = $('kickBtn'); kick.disabled = false; kick.focus();
+      kick.addEventListener('click', () => { title.classList.add('out'); setTimeout(() => { title.hidden = true; }, 400); afterTitle(); }, { once: true });
+    }, Math.max(0, 900 - (Date.now() - t0)));
+  }, 60);
+}
 }
 </script>
 </body>
