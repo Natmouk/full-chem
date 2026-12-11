@@ -1,6 +1,6 @@
 # Full Chem
 
-A daily football squad-building puzzle. You get starting XIs with players missing and type in real players who would bring the team to full chemistry, under modern or classic chemistry rules. Each challenge is set in one season of Europe's top five leagues: 2004-05 to 2020-21, or 2024-25 and 2025-26. A player counts for every club he played for that season.
+A daily football squad-building puzzle. You get starting XIs with players missing, submit real players who would bring the team to full chemistry, under modern or classic chemistry rules. Each challenge is set in one season of Europe's top five leagues: 2004-05 to 2020-21, or 2024-25 and 2025-26. A player counts for every club he played for that season.
 
 Open `index.html` in a browser. It loads its player data from `data/players.js`.
 
